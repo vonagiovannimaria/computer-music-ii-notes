@@ -1,0 +1,3617 @@
+\documentclass[a4paper,12pt]{article}
+
+% ------------------------------------------------------------------------------
+% Language and Encoding
+% ------------------------------------------------------------------------------
+\usepackage[italian]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{subcaption}
+
+\lstset{
+    language=Python,
+    backgroundcolor=\color{white},
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red!70!black},
+    basicstyle=\ttfamily\small,
+    showstringspaces=false,
+    numbers=left,
+    numberstyle=\tiny,
+    breaklines=true,
+    frame=single
+}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+% ------------------------------------------------------------------------------
+% Page Layout
+% ------------------------------------------------------------------------------
+\usepackage[
+    top=2cm,
+    bottom=2cm,
+    left=2.5cm,
+    right=2.5cm,
+    marginparwidth=1.75cm
+]{geometry}
+
+% ------------------------------------------------------------------------------
+% Packages
+% ------------------------------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{ulem}
+\usepackage{comment}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks = true,
+    allcolors  = blue
+}
+
+% ------------------------------------------------------------------------------
+% Document Info
+% ------------------------------------------------------------------------------
+\title{\textbf{Composizione musicale informatica II}\\
+appunti e approfondimenti}
+\author{Giovanni Maria Vona}
+\date{} 
+
+\begin{document}
+\begin{titlepage}
+    \centering
+    \vspace*{2cm}
+
+    {\Large\scshape
+    Corso di Composizione Musicale Informatica II \par}
+
+    \vspace{2.5cm}
+
+    {\huge\bfseries Appunti e approfondimenti \par}
+
+    \vspace{1cm}
+    {\Large A.A.\ 2025--2026 \par}
+
+    \vfill
+
+    % {\large Giovanni Maria Vona \par}
+    \vspace{0.5cm}
+
+    \includegraphics[width=0.98\textwidth]{images/fourier_series-011.png}
+
+    \vspace{1.5cm}
+
+    \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% \begin{abstract}
+% Your abstract.
+% \end{abstract}
+
+\section{Lezione 1 (03/11/2025) - Introduzione}
+
+Programmazione del corso:
+\begin{itemize}
+    \item Perfezionamento del software di peak tracking del primo corso. Tools e oggetti su \href{https://gitlab.com/SMELAT}{GitLab};
+    \item Estrazione dei \textbf{descrittori}. Cosa sono i descrittori audio? Ad esempio:
+    \begin{itemize}
+        \item frequenza, ampiezza;
+        \item misura di armonicità/inarmonicità;
+        \item formanti della voce\footnote{Il cui rilevamento è utile per il riconoscimento vocale.};
+        \item centroide, flusso spettrale, onset\footnote{Non propriamente un descrittore. L'onset detection è, tuttavia, oggetto di interesse.}, curtosi\footnote{In inglese "kurtosis".}, MFCC (Mel-frequency cepstral coefficients)\footnote{Particolarmente adatti per l'educazione di reti neurali.}.
+    \end{itemize}
+    \item Fondamenti di IA e reti neurali, addestramento di modelli di ML;
+    \item Programmazione in Faust per lo sviluppo di DSP.
+\end{itemize}
+
+
+\subsection{Approfondimenti}
+Spunti dalla lezione:
+\begin{itemize}
+    \item Fusione spettrale (fenomeno psicoacustico);
+    \item \href{https://it.wikipedia.org/wiki/Onset_(audio)}{Onset};
+    \item Frequenza formante;
+    \item Sistema tempo-variante e sistema tempo-invariante;
+    \item \href{https://en.wikipedia.org/wiki/Mel-frequency_cepstrum}{MFCC (Mel-frequency cepstral coefficients)};
+    \item \href{https://it.wikipedia.org/wiki/Cepstrum}{Cepstrum};
+    \item \href{https://it.wikipedia.org/wiki/Modello_linguistico_di_grandi_dimensioni}{Large language model} e \href{http://en.wikipedia.org/wiki/Small_language_model}{small language model}.
+\end{itemize}
+
+\newpage
+
+\subsubsection{Descrittori Audio}
+
+Un \textbf{descrittore audio} (\emph{audio descriptor} o \emph{audio feature}) è una quantità numerica, o un vettore di numeri, che riassume una caratteristica rilevante del segnale audio. 
+In pratica, consente di trasformare un segnale sonoro (onda nel dominio del tempo) in una rappresentazione quantitativa utile per analisi, classificazione, riconoscimento o sintesi.
+
+\paragraph{Categorie principali.}
+I descrittori audio si possono suddividere in quattro principali famiglie:
+
+\begin{itemize}
+    \item Descrittori temporali: calcolati nel dominio del tempo (esempi: energia, zero crossing rate);
+    \item Descrittori spettrali: basati sullo spettro (FFT o STFT) (esempi: centroide\footnote{In inglese "centroid".}, spread, flatness, flusso spettrale);
+    \item Descrittori cepstrali: generalmente sono semplicemente i primi \textit{N} coefficienti del cepstrum\footnote{Ad esempio, i primi 12-13 MFCC.}. Descrivono in modo compatto l’inviluppo spettrale del segnale, che è fondamentale per riconoscere il timbro di una voce o di uno strumento (esempi: MFCC, LPC);
+    \item Descrittori percettivi: rappresentano qualità percettive o musicali (esempi: pitch, loudness, timbro, tempo).
+\end{itemize}
+
+
+
+
+\paragraph{Esempi comuni.}
+
+\begin{itemize}
+    \item \textbf{Energia:}
+    \[
+    E = \sum_{n} x^2(n)
+    \]
+    Misura la potenza del segnale in un intervallo di tempo. Utile per rilevare attacchi o variazioni di intensità.
+
+    \item \textbf{Zero Crossing Rate (ZCR):}
+    \[
+    ZCR = \frac{1}{N-1} \sum_{n=1}^{N-1} [\text{sgn}(x(n)) \neq \text{sgn}(x(n-1))]
+    \]
+    Misura il numero di attraversamenti dello zero. È alto per suoni rumorosi e basso per suoni tonali.
+
+    \item \textbf{Centroide spettrale:}
+    \[
+    C = \frac{\sum_k f_k |X(k)|}{\sum_k |X(k)|}
+    \]
+    Indica il “baricentro” dello spettro: valori alti corrispondono a suoni brillanti, bassi a suoni cupi.
+
+    \item \textbf{Flusso spettrale (Spectral Flux):}
+    \[
+    SF(n) = \sum_k \left( |X(k, n)| - |X(k, n-1)| \right)^2
+    \]
+    Quantifica quanto lo spettro cambia nel tempo: alto per suoni dinamici, basso per suoni stabili.
+
+    \item \textbf{MFCC (Mel-Frequency Cepstral Coefficients), vedi \ref{subsubsec:MFCC}:}
+    Descrittori cepstrali che rappresentano la forma spettrale percepita in scala Mel, largamente usati in riconoscimento vocale e musicale.
+\end{itemize}
+
+\paragraph{Applicazioni.}
+I descrittori audio vengono impiegati per:
+\begin{itemize}
+    \item \textit{Analizzare} e caratterizzare segnali sonori;
+    \item \textit{Confrontare} suoni o individuare similarità timbriche;
+    \item \textit{Classificare} eventi sonori, strumenti o generi musicali;
+    \item \textit{Controllare} sistemi di sintesi o effetti audio;
+    \item \textit{Visualizzare} l’evoluzione temporale del contenuto spettrale.
+\end{itemize}
+
+\vspace{0.5cm}
+\noindent
+\textbf{In sintesi:}\\
+
+\noindent
+Descrittore audio: misura numerica di una proprietà del suono \\
+Scopo: rappresentare caratteristiche del segnale (timbro, energia, spettro, ecc.) \\
+Dominio: tempo, frequenza, percettivo, ecc\dots \\
+Esempi: energia, ZCR, Centroid, MFCC, Flusso spettrale \\
+
+
+\noindent
+I descrittori audio forniscono una rappresentazione compatta e numerica del contenuto informativo di un segnale sonoro, permettendo di analizzarne, confrontarne e interpretarne le caratteristiche principali.
+
+
+
+
+\subsubsection{Fusione spettrale}
+La fusione spettrale è un fenomeno psicoacustico che riguarda il modo in cui il nostro sistema uditivo percepisce più suoni simultanei come un’unica sorgente sonora.
+La fusione spettrale avviene quando più componenti spettrali (cioè toni o frequenze diverse), riprodotte insieme, vengono percepite come un solo suono complesso, anziché come tanti suoni distinti.
+\\
+Il sistema uditivo tende a raggruppare i suoni che:
+\begin{itemize}
+    \item Iniziano e finiscono nello stesso momento (coincidenza temporale)
+    \item Sono in armonica relazione (frequenze multiple intere di una fondamentale)
+    \item Provengono dalla stessa direzione spaziale
+    \item Hanno envelope o modulazioni simili
+\end{itemize}
+Questi indizi permettono al cervello di decidere che tutte quelle componenti appartengono a una sola sorgente sonora; quindi, si fondono percettivamente.
+
+\subsubsection{Onset}
+Nell'audio l'onset si riferisce all'inizio di un suono o di una nota. In altre parole l'onset si riferisce all'istante in cui un evento ha inizio, la fase di attacco nella modellizzazione ADSR. Nell'onset l'ampiezza cresce da zero al valore di picco. È legato (ma differente) al concetto di transitorio: tutte le note musicali hanno un onset, ma non necessariamente includono un transitorio iniziale (si pensi ad esempio ai legati).
+\\
+Nell'elaborazione numerica dei segnali la ricerca dell'onset è tutt'altro che semplice ed è oggetto di una competizione annuale: l'Audio Onset Detection contest.
+
+I differenti approcci all'onset posso operare nel dominio del tempo, della frequenza, della fase o complesso. È caratterizzato da:
+\begin{itemize}
+    \item Aumento dell'energia spettrale
+    \item Cambiamenti nella distribuzione dell'energia spettrale (flusso spettrale) o nella fase
+    \item Cambiamenti nel pitch rilevato, ad esempio usando un algoritmo di polyphonic pitch detection
+    \item Pattern spettrali riconoscibili attraverso tecniche di machine learning come ad esempio le reti neurali
+\end{itemize}
+Semplici tecniche basate sulla valutazione dell'incremento dell'ampiezza nel dominio del tempo possono portare a risultati non soddisfacenti. L'auspicio spesso è quello di giudicare l'onset similmente a come un uomo vorrebbe: quindi possono essere usate tecniche motivate dalla psicoacustica. A volte la ricerca dell'onset può essere ristretta ad un dominio particolare (a seconda di cosa si vuole ottenere), per esempio cercando esclusivamente gli onset dei suoni percussivi. Con un obiettivo più preciso è più semplice sviluppare ed utilizzare delle tecniche che permettono di ottenere risultati soddisfacenti.
+\\
+Alcuni metodi di rilevamento dell'onset: \href{https://it.wikipedia.org/wiki/Onset_(audio)}{Wikipedia}.
+
+\subsubsection{Frequenza formante}
+Le formanti sono picchi di energia (risonanze) nello spettro di un suono vocale, prodotti dalla forma e dalla configurazione del tratto vocale (bocca, lingua, labbra, gola, ecc.).
+\\
+In altre parole, le formanti sono le frequenze di risonanza del tratto vocale, cioè quelle frequenze che vengono amplificate quando l’aria passa attraverso di esso.
+Come si generano? Le corde vocali vibrano e producono un suono di base (una specie di “buzz”) con una frequenza fondamentale ($f_{0}$) e le sue armoniche. Questo suono passa attraverso il tratto vocale, che agisce come un filtro risonante.
+Alcune frequenze vengono rinforzate (le formanti) e altre attenuate, a seconda della posizione di lingua, labbra, palato, ecc.
+
+Nei suoni vocalici, le formanti principali sono:
+
+\begin{itemize}
+    \item $F_{1}$ (prima formante): dipende soprattutto dall’apertura della bocca (più è aperta, più $F_{1}$ è alta)
+    \item $F_{2}$ (seconda formante): dipende dalla posizione anteriore o posteriore della lingua
+    \item $F_{3}$, $F_{4}$, …	(formanti superiori): contribuiscono al timbro e alle caratteristiche individuali della voce
+\end{itemize}
+Dal punto di vista acustico, il tratto vocale è un filtro passa-banda multiplo (a più risonanze), dove ogni risonanza corrisponde a una formante.
+Quando parliamo, le corde vocali generano un segnale complesso (ricco di armoniche).
+Questo segnale passa attraverso il tratto vocale — cioè gola, lingua, bocca e labbra — che funziona fisicamente come un sistema risonante.
+
+\subsubsection{Sistema tempo-variante e tempo-invariante}
+\textbf{Sistema tempo-invariante (LTI – Linear Time-Invariant)}: un sistema tempo-invariante è un sistema in cui le proprietà non cambiano nel tempo.
+Significa che se l’ingresso cambia solo nel tempo (cioè è traslato), l’uscita cambia allo stesso modo, senza alterare forma o contenuto.
+Formalmente, se un ingresso \( x(t) \) produce un’uscita \( y(t) \),
+allora un ingresso ritardato \( x(t - t_0) \) produce un’uscita ritardata \( y(t - t_0) \).
+
+\[
+x(t) \rightarrow y(t) \quad \Rightarrow \quad x(t - t_0) \rightarrow y(t - t_0)
+\]
+
+\noindent
+In altre parole, il comportamento del sistema è lo stesso indipendentemente dal momento in cui viene applicato l’ingresso.
+
+\paragraph{Esempio:}
+Un filtro passa-basso a coefficienti fissi è tempo-invariante: se il segnale d’ingresso viene traslato nel tempo, anche l’uscita sarà traslata nello stesso modo.
+
+\vspace{1cm}
+\noindent
+\textbf{Sistema tempo-variante}: un sistema tempo-variante è un sistema le cui caratteristiche cambiano nel tempo. 
+In questo caso, una traslazione temporale dell’ingresso non comporta necessariamente la stessa traslazione nell’uscita.
+
+\[
+x(t) \rightarrow y(t) \quad \nRightarrow \quad x(t - t_0) \rightarrow y(t - t_0)
+\]
+
+\paragraph{Esempio:}
+Un filtro adattivo i cui coefficienti vengono aggiornati nel tempo in base al segnale d’ingresso.
+
+\vspace{1cm}
+\noindent
+Il \textbf{flusso spettrale} (\emph{spectral flux}) è un descrittore audio che misura 
+la quantità di variazione del contenuto spettrale di un segnale nel tempo.
+
+Dato il segnale \( x(t) \), si considera la sua rappresentazione tempo-frequenza \( X(k, n) \),
+ottenuta, ad esempio, tramite la Trasformata di Fourier a breve termine (STFT).
+Il flusso spettrale al frame \( n \) è definito come:
+
+\[
+\text{SF}(n) = \sum_k \left( |X(k, n)| - |X(k, n-1)| \right)^2
+\]
+dove:
+\begin{itemize}
+    \item \( X(k, n) \) è lo spettro del segnale al bin di frequenza \( k \) e al frame \( n \);
+    \item \( |X(k, n)| \) rappresenta il modulo (ampiezza) dello spettro.
+\end{itemize}
+
+\paragraph{Interpretazione:}
+\begin{itemize}
+    \item Se lo spettro cambia poco tra due frame consecutivi, il flusso spettrale è basso.
+    \item Se lo spettro cambia molto (ad esempio, in presenza di un attacco o di un evento impulsivo), il flusso spettrale è alto.
+\end{itemize}
+
+\vspace{1cm}
+\noindent
+\textbf{Relazione tra Tempo-Varianza e Flusso Spettrale}:
+\\
+Un segnale può essere:
+\begin{itemize}
+    \item \textbf{Stazionario}: le sue caratteristiche statistiche e spettrali non cambiano nel tempo (ad esempio, una sinusoide pura).
+    \item \textbf{Non stazionario}: le caratteristiche cambiano nel tempo (ad esempio, un segnale musicale o vocale).
+\end{itemize}
+Nel contesto dei sistemi:
+\begin{itemize}
+    \item Un segnale stazionario può essere analizzato efficacemente con un \textbf{sistema tempo-invariante}.
+    \item Un segnale non stazionario, invece, richiede spesso un modello o algoritmo \textbf{tempo-variante}, in grado di adattarsi alle variazioni del segnale nel tempo.
+\end{itemize}
+Il flusso spettrale fornisce quindi una \textbf{misura quantitativa della tempo-varianza} del contenuto spettrale di un segnale audio:
+\[
+\text{Flusso spettrale alto} \Rightarrow \text{Segnale fortemente tempo-variante}
+\]
+\[
+\text{Flusso spettrale basso} \Rightarrow \text{Segnale quasi tempo-invariante}
+\]
+
+\vspace{0.5cm}
+\noindent
+Per fare un esempio intuitivo:
+
+\begin{itemize}
+    \item \textbf{Nota costante di sintetizzatore:} spettro stabile, flusso spettrale vicino a zero. 
+    Il segnale è quasi tempo-invariante.
+    \item \textbf{Frase di batteria:} spettro che cambia bruscamente ad ogni colpo, flusso spettrale elevato. 
+    Il segnale è fortemente tempo-variante.
+\end{itemize}
+
+\noindent
+In sintesi:
+
+\begin{itemize}
+    \item Tempo-invariante: proprietà del sistema costanti nel tempo
+    \item Tempo-variante: proprietà del sistema che cambiano nel tempo
+    \item Flusso spettrale: misura del cambiamento spettrale nel tempo (alto per segnali dinamici, basso per segnali statici)
+    \item Legame flusso spettrale - varianza: quantificazione della tempo-varianza del contenuto spettrale
+\end{itemize}
+
+
+\subsubsection{MFCC (Mel-frequency cepstral coefficients)}
+\label{subsubsec:MFCC}
+I \textbf{Mel-Frequency Cepstral Coefficients (MFCC)} rappresentano una descrizione numerica di un segnale audio, pensata per imitare il modo in cui l'orecchio umano percepisce i suoni. In pratica, gli MFCC trasformano un segnale sonoro in una forma compatta e utile per l'elaborazione automatica, ad esempio nel riconoscimento vocale o nella classificazione di suoni.
+
+\paragraph{Motivazione.}
+Un segnale audio nel dominio del tempo contiene un'enorme quantità di informazioni ridondanti. Gli MFCC estraggono le caratteristiche più rilevanti del \textit{timbro}, riducendo il rumore e le variazioni non significative per la percezione umana.
+
+\paragraph{Procedura di calcolo.}
+Il calcolo degli MFCC avviene in diversi passaggi successivi:
+
+\begin{enumerate}
+    \item \textbf{Pre-enfasi:} il segnale viene filtrato per enfatizzare le alte frequenze:
+    \[
+        y[n] = x[n] - \alpha x[n-1]
+    \]
+    Questo serve a compensare la naturale attenuazione delle alte frequenze nella voce umana.
+
+    \item \textbf{Frammentazione in frame:} il segnale viene suddiviso in brevi segmenti temporali (\textit{frame}) di circa 20--40 ms, nei quali il segnale può essere considerato stazionario.
+
+    \item \textbf{Finestratura (Windowing):} ogni frame è moltiplicato per una finestra di Hamming, per ridurre le discontinuità ai bordi.
+
+    \item \textbf{Trasformata di Fourier (FFT):} si calcola la trasformata di Fourier di ciascun frame per ottenere lo spettro in frequenza, che indica le componenti di frequenza e le loro intensità.
+
+    \item \textbf{Filtro a scala Mel (Mel Filter Bank):} le frequenze vengono trasformate nella scala percettiva Mel, definita approssimativamente da:
+    \[
+        m = 2595 \log_{10}\left(1 + \frac{f}{700}\right)
+    \]
+    Si applica quindi un banco di filtri triangolari disposti secondo questa scala, più densi alle basse frequenze e più radi alle alte.
+
+    \item \textbf{Logaritmo dell’energia:} si calcola il logaritmo dell’energia di uscita di ciascun filtro, per simulare la risposta logaritmica dell’udito umano.
+
+    \item \textbf{Trasformata discreta del coseno (DCT):} infine, si applica la DCT per decorrelare i coefficienti e comprimere l’informazione, ottenendo i \textit{cepstral coefficients}, cioè gli MFCC.
+\end{enumerate}
+
+\paragraph{Risultato.}
+Il risultato è un vettore di circa 12--13 coefficienti per ciascun frame, eventualmente accompagnato da un coefficiente di energia complessiva. Questi coefficienti rappresentano la \textit{firma timbrica} del suono.
+
+\paragraph{Applicazioni principali.}
+\begin{itemize}
+    \item \textbf{Riconoscimento vocale (Speech Recognition):} gli MFCC catturano le caratteristiche fonetiche della voce.
+    \item \textbf{Identificazione del parlante (Speaker Recognition):} ogni voce ha un profilo unico nei pattern MFCC.
+    \item \textbf{Classificazione di suoni ambientali o musicali:} gli MFCC sono utili per distinguere timbri e texture sonore.
+\end{itemize}
+
+\paragraph{Intuizione finale.}
+In sintesi, si può pensare agli MFCC come ad una ``fotografia compatta'' del contenuto spettrale di un suono, adattata a come l'essere umano lo percepisce.
+
+
+
+\subsubsection{Cepstrum}
+\label{subsubsec:Cepstrum}
+Il termine \textbf{cepstrum} (anagramma di \textit{spectrum}) indica una trasformazione del segnale che consente di analizzare la struttura dello spettro stesso.  
+L'idea alla base è quella di studiare non tanto le \emph{frequenze} presenti in un segnale, ma \emph{come lo spettro varia} nel dominio della frequenza.
+
+\paragraph{Definizione formale (come già espresso sopra).}
+Dato un segnale $x(t)$, si calcola innanzitutto la trasformata di Fourier:
+\[
+X(f) = \mathcal{F}\{x(t)\}
+\]
+e successivamente il \textit{logaritmo del modulo} dello spettro:
+\[
+S(f) = \log |X(f)|
+\]
+A questo punto si applica una trasformata inversa (generalmente una DCT o una IFFT\footnote{Per il calcolo del cepstrum (sia di potenza, reale o complesso) si procede con IFFT, la DCT è utilizzata per MFCC.}, a seconda della variante) ottenendo il \textbf{cepstrum}:
+\[
+c(t) = \mathcal{F}^{-1}\{S(f)\}
+\]
+I coefficienti $c(t)$ sono detti \textit{cepstral coefficients}.
+
+\paragraph{Dominio cepstrale.}
+Il dominio in cui vive il cepstrum è chiamato \textbf{dominio cepstrale} (o \textit{quefrency domain}), un dominio artificiale che non corrisponde né al tempo né alla frequenza in senso fisico.  
+In esso, l'asse delle ``quefrenze'' rappresenta la \emph{scala delle variazioni spettrali}:
+\begin{itemize}
+    \item Le componenti a \textit{bassa quefrenza} descrivono le \textbf{variazioni lente} nello spettro (cioè l'inviluppo spettrale, legato al \textit{timbro}).
+    \item Le componenti ad \textit{alta quefrenza} rappresentano le \textbf{variazioni rapide} nello spettro (cioè la struttura fine, legata alla \textit{fonte sonora} o al \textit{pitch}).
+\end{itemize}
+
+\paragraph{Interpretazione intuitiva.}
+Mentre la trasformata di Fourier tradizionale fornisce le frequenze presenti in un segnale, il cepstrum mostra \emph{come queste frequenze cambiano} e come si organizza la loro distribuzione spettrale.  
+Per questo si dice che il cepstrum analizza lo \textit{spettro dello spettro}.
+
+Il cepstrum è quindi una rappresentazione di \textbf{secondo ordine}:  
+\[
+\text{Tempo} \;\xrightarrow{\text{FFT}}\; \text{Frequenza} \;\xrightarrow{\log}\; \text{Spettro logaritmico} \;\xrightarrow{\text{DCT/IFFT}}\; \text{Cepstrum}
+\]
+
+\paragraph{Ruolo negli MFCC.}
+Nel calcolo degli MFCC, non si utilizza l'intero cepstrum, ma una sua versione percettivamente pesata:
+\begin{enumerate}
+    \item Lo spettro viene prima filtrato secondo la scala \textbf{Mel}, per adattarsi alla sensibilità uditiva umana.
+    \item Si calcola poi il \textbf{logaritmo dell’energia} in ciascuna banda Mel.
+    \item Infine, si applica la \textbf{DCT} per ottenere i coefficienti cepstrali, ossia gli \textbf{MFCC}.
+\end{enumerate}
+
+\paragraph{In sintesi.}
+Il cepstrum consente di analizzare la \emph{forma} dello spettro piuttosto che il suo contenuto in frequenze.  
+È un dominio ``artificiale'' che descrive le \textbf{variazioni spettrali nel tempo}, fornendo una rappresentazione più compatta e informativa per l'analisi del timbro, della voce o di altri segnali complessi.
+
+\begin{comment}
+\subsubsection{Llama}
+\textbf{Llama} (acronimo di Large Language Model Meta AI, e precedentemente stilizzato come LLaMA) è una famiglia di modelli linguistici autoregressivi di grandi dimensioni (LLM) pubblicati da Meta AI a partire da febbraio 2023. L'ultima versione è Llama 4.0, rilasciata ad aprile 2025. Il 30 aprile 2025 è stata rilasciata l'app ufficiale di Meta AI, basata sul linguaggio Llama 4.0.
+\end{comment}
+
+\subsubsection{Large Language Models e Small Language Models}
+
+I \textbf{Language Models} (LM) sono modelli statistici o neurali che apprendono la distribuzione di probabilità delle sequenze linguistiche, ossia la probabilità che una parola (o un token) segua un'altra.  
+Questi modelli costituiscono la base di molte applicazioni di \textit{Natural Language Processing} (NLP), come la traduzione automatica, la generazione di testo, il riassunto e la risposta a domande.
+
+\paragraph{Large Language Models (LLM).}
+I \textbf{Large Language Models} sono modelli linguistici di grandi dimensioni, addestrati su enormi quantità di dati testuali e con un numero molto elevato di parametri (da miliardi a centinaia di miliardi).  
+Esempi tipici sono \textit{GPT-4}, \textit{PaLM}, \textit{Claude}, o \textit{LLaMA}.
+
+Le loro caratteristiche principali includono:
+\begin{itemize}
+    \item \textbf{Capacità di generalizzazione elevata:} grazie alla vastità dei dati di addestramento, gli LLM riescono a comprendere e generare testo in contesti molto diversi.
+    \item \textbf{Apprendimento emergente:} mostrano abilità non esplicitamente addestrate, come il ragionamento, la traduzione o la comprensione contestuale.
+    \item \textbf{Alto costo computazionale:} richiedono risorse notevoli sia per l'addestramento che per l'inferenza (GPU, memoria e tempo).
+    \item \textbf{Scalabilità:} il loro comportamento migliora all'aumentare dei parametri e dei dati, secondo le cosiddette \textit{scaling laws}.
+\end{itemize}
+
+\paragraph{Small Language Models (SLM).}
+I \textbf{Small Language Models} sono modelli linguistici di dimensioni ridotte, con un numero di parametri da pochi milioni a qualche centinaio di milioni.  
+Sono progettati per essere più leggeri, efficienti e facilmente eseguibili su dispositivi con risorse limitate (come smartphone o server edge).
+
+Le loro caratteristiche principali includono:
+\begin{itemize}
+    \item \textbf{Efficienza computazionale:} minore consumo di memoria e di energia.
+    \item \textbf{Velocità di inferenza:} tempi di risposta più rapidi, adatti ad applicazioni in tempo reale.
+    \item \textbf{Dominio limitato:} prestazioni ottimali in compiti specifici o in domini ristretti, specialmente dopo un fine-tuning mirato.
+    \item \textbf{Maggiore controllo e privacy:} possono essere eseguiti localmente, evitando la trasmissione di dati sensibili verso server esterni.
+\end{itemize}
+
+\paragraph{Differenze principali.}
+\begin{center}
+\footnotesize
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Caratteristica} & \textbf{Large Language Model (LLM)} & \textbf{Small Language Model (SLM)} \\
+\hline
+Numero di parametri & $> 10^9$ & $10^6$ -- $10^8$ \\
+\hline
+Dati di addestramento & Enormi, generici e multi-dominio & Limitati, spesso specifici di dominio \\
+\hline
+Prestazioni & Alta accuratezza e versatilità & Buone solo in compiti mirati \\
+\hline
+Costo computazionale & Molto elevato & Ridotto \\
+\hline
+Velocità di inferenza & Lenta (server-based) & Rapida (local o edge) \\
+\hline
+Scalabilità & Elevata, segue leggi di scaling & Limitata \\
+\hline
+Privacy & Dati inviati a server & Esecuzione locale possibile \\
+\hline
+\end{tabular}
+\end{center}
+
+\normalsize
+\paragraph{In sintesi.}
+I \textbf{Large Language Models} offrono prestazioni e flessibilità superiori grazie alla loro scala, ma a costo di risorse elevate e complessità operativa.  
+I \textbf{Small Language Models}, invece, sacrificano parte della generalità per ottenere efficienza, rapidità e un maggiore controllo sui dati.  
+
+In molti scenari moderni, si tende a combinare i due approcci: utilizzare un LLM per il pre-addestramento generale e derivare da esso versioni ridotte (\textit{distillate} o \textit{quantizzate}) per applicazioni specifiche.
+
+
+\subsubsection{Cenni di psicoacustica}
+\href{https://www.audiosonica.com/it/corsoaudio-online/psicoacustica-percezione-del-suono}{Link → Audiosonica}
+
+\vspace{2em}
+\section{Lezione 2 (10/11/2025) - Definizione del corso}
+
+Definizione del programma delle lezioni. Per la suddivisione del corso e gli argomenti trattati, vedi \href{https://gitlab.com/SMELAT}{GitLab}.
+
+\noindent
+Pianificazione della divisione del corso in due parti:
+\begin{itemize}
+  \item Prima parte: studio di due descrittori (feature extraction) e introduzione alle reti neurali;
+  \item Seconda parte: studio di \textbf{Faust}.
+\end{itemize}
+
+\vspace{0.5em}
+\noindent
+Viene rivista la risintesi in Csound di un segnale real-world (\textit{gurgle.wav}).
+\\
+\noindent
+Orchestra Csound sistemata (il listato corretto è su SMSLAT).
+
+\vspace{2em}
+
+\section{Lezione 3 (17/11/2025) - Centroide spettrale}
+
+\subsubsection*{N.B. — Differenza tra funzioni e oggetti in informatica}
+
+In informatica è importante distinguere chiaramente tra \textbf{funzioni} e \textbf{oggetti}, poiché riflettono due concetti concettualmente differenti:
+
+\begin{itemize}
+    \item \textbf{Funzioni}: rappresentano trasformazioni o operazioni.  
+    Una funzione riceve uno o più input, esegue un insieme di istruzioni e produce un output.  
+    Dal punto di vista concettuale, una funzione è quindi una \emph{mappatura} da un insieme di valori ad un altro.  
+    Le funzioni sono tipicamente \emph{stateless}: non conservano informazioni sul loro stato interno tra un'esecuzione e l'altra (a meno che non si utilizzino costrutti particolari).
+
+    \item \textbf{Oggetti}: rappresentano entità che combinano \emph{stato} e \emph{comportamento}.  
+    Un oggetto contiene dati propri (attributi) e metodi che agiscono su tali dati.  
+    Gli oggetti sono quindi elementi \emph{stateful} e modellano componenti del problema in maniera più naturale, poiché incapsulano sia le informazioni sia le operazioni associate.
+\end{itemize}
+In sintesi, mentre la funzione descrive \emph{che cosa fare}, l’oggetto descrive \emph{chi è} e \emph{come si comporta} nel contesto di un sistema.
+
+
+
+\subsection{Il Centroide Spettrale}
+
+Il \textbf{centroide spettrale} è una misura utilizzata nell'elaborazione del segnale audio per descrivere la ``posizione centrale'' dello spettro in termini di frequenza.  
+È spesso interpretato come un indicatore della \emph{brillantezza} o \emph{luminosità} timbrica del suono: valori più alti corrispondono a una maggiore energia concentrata nelle frequenze alte.
+
+\vspace{1em}
+\noindent
+\href{https://en.wikipedia.org/wiki/Spectral_centroid}{Spectral centroid - Wikipedia}
+
+\paragraph{Definizione formale.}
+Dato uno spettro discretizzato, il centroide spettrale è definito dalla seguente formula:
+
+\[
+Centroid = \frac{\sum_{k=0}^{N-1} f_k \, x(k)}{\sum_{k=0}^{N-1} x(k)}
+\]
+dove:
+\begin{itemize}
+    \item $f_k$ è la frequenza corrispondente al bin $k$ dello spettro (la frequenza media in riferimento al bin preso in analisi),
+    \item $x(k)$ è l’ampiezza, o magnitudine (o il modulo della trasformata di Fourier) nel bin $k$,
+    \item $N$ è il numero totale dei bin spettrali.
+\end{itemize}
+
+\paragraph{Interpretazione.}
+Questa grandezza è analogamente interpretata come il centro di massa dello spettro (ossia il suo baricentro), in cui l’``ampiezza'' delle componenti spettrali funge da massa.  
+Il centroide spettrale assume quindi valori più alti quando una maggior parte dell'energia del segnale è concentrata alle alte frequenze, e valori più bassi quando l’energia è principalmente distribuita nelle basse frequenze.
+
+\paragraph{Utilizzi.}
+Il centroide spettrale è ampiamente utilizzato in:
+\begin{itemize}
+    \item analisi timbrica in musica,
+    \item riconoscimento di strumenti,
+    \item classificazione di suoni,
+    \item audio feature extraction per machine learning,
+    \item distinzione tra suoni ``brillanti'' (es.\ piatti, chitarra distorta) e suoni ``scuri'' (es.\ bassi, percussioni morbide).
+\end{itemize}
+
+\noindent
+Insieme ad altre misure (come lo \emph{spectral roll-off}, la \emph{spectral flatness} e lo \emph{zero-crossing rate}), il centroide rappresenta uno dei parametri più importanti nella descrizione del contenuto spettrale di un segnale audio.
+
+\subsubsection{Script per calcolare la centroide}
+\lstinputlisting[language=Python]{centroid.py}
+\vspace{1em}
+
+\subsubsection*{Spiegazione}
+\noindent
+\paragraph{Import delle librerie.}
+Innanzitutto, vengono importate le librerie:
+\begin{itemize}
+    \item \texttt{pdb}, utile per il debugging interattivo;
+    \item \texttt{numpy}, per somma vettoriale e operazioni numeriche;
+    \item \texttt{warnings}, per gestire e sopprimere eventuali avvisi;
+    \item la classe \texttt{Stft} dal modulo \texttt{objects.stft}, che fornisce i frame necessari al calcolo.
+\end{itemize}
+
+\paragraph{Definizione della funzione \texttt{centroid}.}
+La funzione accetta come parametro un oggetto \texttt{stft}, che rappresenta la trasformata a breve termine del segnale.  
+La docstring spiega la formula del centroide spettrale, basata sul rapporto tra la somma pesata delle frequenze e la somma delle ampiezze.
+
+\paragraph{Gestione dei parametri iniziali.}
+Dall'oggetto \texttt{stft} viene estratta la dimensione della finestra (\texttt{lwinsize}), necessaria per calcolare successivamente la relazione tra bin spettrali e frequenze reali.
+\\
+\noindent  
+Viene anche attivato un contesto che sopprime eventuali ``division by zero warnings'', prevenendo avvisi superflui durante l’elaborazione.
+
+\paragraph{Calcolo della dimensione del bin.}
+La variabile \texttt{binsize} viene calcolata dividendo la frequenza di campionamento del segnale per la dimensione della finestra.  
+Ciò permette di stimare la frequenza centrale associata a ciascun bin dello spettro.
+
+\paragraph{Preparazione della lista dei centroidi.}
+Si inizializza una lista vuota, che conterrà i valori del centroide per ciascun frame dello STFT.
+
+\paragraph{Iterazione sui frame.}
+La funzione richiama \texttt{stft.each\_real\_frame()}, che restituisce coppie \texttt{(frame, frtime)}, ovvero:
+\begin{itemize}
+    \item il vettore di ampiezze reali dello spettro di quel frame,
+    \item il tempo assoluto a cui quel frame corrisponde.
+\end{itemize}
+Per ogni frame vengono inizializzate due liste:
+\begin{itemize}
+    \item \texttt{nums}: contiene i contributi al numeratore della formula del centroide;
+    \item \texttt{dens}: contiene i contributi al denominatore.
+\end{itemize}
+
+\paragraph{Calcolo dei contributi per ciascun bin.}
+Per ogni indice spettrale (\texttt{idx}) e per la sua ampiezza corrispondente (\texttt{mag}):
+\begin{itemize}
+    \item si calcola la frequenza approssimata del bin tramite \texttt{(binsize * idx) + (binsize / 2)};
+    \item si aggiunge al numeratore il prodotto tra ampiezza e frequenza del bin;
+    \item si aggiunge al denominatore il valore dell’ampiezza.
+\end{itemize}
+Questo rispecchia la formula classica del centroide:
+\[
+C = \frac{\sum_{k=0}^{N-1} f_k \, x(k)}{\sum_{k=0}^{N-1} x(k)}
+\]
+
+\paragraph{Calcolo del centroide per il frame.}
+Una volta riempite le due liste, i valori del centroide vengono calcolati tramite:
+\[
+\frac{\sum \text{nums}}{\sum \text{dens}}
+\]
+usando le funzioni vettoriali di NumPy.
+
+Il risultato viene salvato come coppia \texttt{(valore\_centroide, tempo\_frame)} all’interno della lista complessiva.
+
+\paragraph{Restituzione del risultato.}
+La funzione ritorna la lista contenente il centroide spettrale per ogni frame, rendendo possibile:
+\begin{itemize}
+    \item tracciare l’andamento del centroide nel tempo,
+    \item confrontare diversi segnali,
+    \item utilizzare il centroide come feature in sistemi di analisi audio o machine learning.
+\end{itemize}
+
+
+\subsection{Nota sugli strumenti di lavoro: PyTorch, Make, JACK}
+
+\subsubsection*{PyTorch}
+
+\textbf{PyTorch} è una libreria open-source per il \textit{machine learning} e, in particolare, per il \textit{deep learning}.  
+È ampiamente utilizzata in ambito accademico e industriale grazie alla sua flessibilità e al supporto dinamico dei grafi computazionali.
+
+\paragraph{Caratteristiche principali:}
+\begin{itemize}
+    \item \textbf{Tensori}: PyTorch fornisce una struttura dati chiamata \emph{tensor}, simile agli array NumPy ma ottimizzata per l'esecuzione su GPU.
+    \item \textbf{Autograd}: include un potente sistema di differenziazione automatica, che permette di calcolare facilmente i gradienti necessari per addestrare reti neurali.
+    \item \textbf{Neural Network Module}: offre moduli pronti per la costruzione di reti neurali complesse.
+    \item \textbf{Ecosistema ricco}: include strumenti per visione artificiale, audio, NLP e supporto a modelli pre-addestrati.
+\end{itemize}
+
+
+\subsubsection*{Make}
+
+\textbf{Make} è uno strumento storico dell'ingegneria del software, utilizzato per automatizzare processi di compilazione e gestione di progetti.  
+È basato su un file chiamato \texttt{Makefile}, nel quale si definiscono regole e dipendenze.
+
+\paragraph{Per cosa si usa:}
+\begin{itemize}
+    \item automatizzare la compilazione di programmi complessi,
+    \item aggiornare solo i file modificati grazie al controllo delle dipendenze,
+    \item definire comandi o pipeline custom per la gestione del progetto.
+\end{itemize}
+Una tipica regola di un Makefile segue la struttura:
+\[
+\texttt{target: dependencies} \quad \rightarrow \quad \texttt{comandi}
+\]
+
+
+\subsubsection*{JACK}
+
+\textbf{JACK} (\textit{Jack Audio Connection Kit}) è un server audio professionale progettato per applicazioni che richiedono \textbf{bassa latenza} e connessioni audio in tempo reale tra programmi diversi.
+
+\paragraph{Caratteristiche principali:}
+\begin{itemize}
+    \item \textbf{Routing audio}: permette di collegare fra loro applicazioni come se fossero moduli hardware (es.\ un sintetizzatore virtuale collegato a un registratore).
+    \item \textbf{Bassa latenza}: ideale per musica dal vivo, effetti audio in tempo reale, DSP e ambienti di produzione musicale.
+    \item \textbf{Sincronizzazione}: garantisce timing coerente tra applicazioni.
+    \item \textbf{Compatibilità}: supportato su Linux, macOS e in parte Windows (JACK2 o JACK for Windows).
+\end{itemize}
+
+\vspace{2em}
+
+\section{Lezione 4 (24/11/2025) - IFFT e cepstrum}
+
+\subsection{Trasformata inversa di Fourier}
+
+Viene approfondita la \textbf{trasformata inversa di Fourier}, utile per ricostruire il segnale nel dominio del tempo a partire dalla sua rappresentazione spettrale.  
+Data la trasformata discreta nel dominio della frequenza:
+
+\[
+X(f) = \sum_{f=-F/2}^{(F/2)-1} x(t)\, e^{-i2\pi f t}\, \delta f
+\]
+la trasformata inversa permette di risalire al segnale originale:
+
+\[
+x(t) = \sum_{f=-F/2}^{(F/2)-1} X(f)\, e^{+i2\pi f t}\, \delta f
+\]
+La relazione tra trasformata e trasformata inversa è simmetrica: una fornisce la rappresentazione spettrale del segnale, l’altra permette la sua ricostruzione nel dominio temporale (figura \ref{fig:IDFT}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/TdS_II_20251124.png}
+    \caption{Segnale su cui viene applicata una DFT e ricostruzione mediante IDFT}
+    \label{fig:IDFT}
+    
+\end{figure}
+
+\subsubsection{Script: IFFT (Inverse Fast Fourier Transform)}
+\lstinputlisting[language=Python]{zpifft.py}
+\vspace{1em}
+\noindent
+La funzione \texttt{zpifft} implementa una procedura di risintesi nel dominio del tempo a
+partire da uno spettro complesso, utilizzando la trasformata di Fourier inversa. La logica
+segue il principio secondo cui, dato lo spettro di un frammento di segnale, è possibile
+ricostruire il corrispondente segnale temporale compensando gli effetti della finestratura
+e dell’eventuale zero padding.
+
+\paragraph{Import e parametri iniziali}
+All'inizio vengono importate le librerie necessarie:
+\begin{itemize}
+    \item \texttt{numpy}, per operazioni vettoriali e per la FFT;
+    \item \texttt{rescale\_factor}, una funzione esterna utilizzata per calcolare un fattore
+          di riscalamento compensativo dovuto alla finestra di analisi. La funzione è riportata sotto.
+\end{itemize}
+La funzione accetta i parametri:
+\begin{itemize}
+    \item \texttt{spec}: lo spettro complesso da risintetizzare;
+    \item \texttt{sr}: la frequenza di campionamento;
+    \item \texttt{wtype}: il tipo di finestra usato nell’analisi;
+    \item \texttt{zpfactor}: il fattore di zero padding utilizzato nella FFT diretta.
+\end{itemize}
+
+\paragraph{Calcolo dei parametri fondamentali}
+La dimensione dello spettro è:
+\[
+wsize = \lvert \texttt{spec} \rvert
+\]
+e la dimensione del bin spettrale è:
+\[
+\text{binsize} = \frac{\texttt{sr}}{wsize}
+\]
+Viene inoltre calcolato:
+\[
+\text{sinc} = \frac{1}{\texttt{sr}} \qquad
+\text{fragdur} = wsize \cdot \text{sinc}
+\]
+che rappresentano rispettivamente il passo temporale e la durata del frammento nel dominio
+del tempo.
+Vengono poi creati:
+\begin{itemize}
+    \item il vettore delle frequenze \texttt{frqs}, centrato attorno allo zero tramite
+          un range simmetrico;
+    \item il vettore dei tempi \texttt{t}, anch’esso simmetrico rispetto allo zero.
+\end{itemize}
+
+\paragraph{Risintesi tramite FFT inversa}
+La risintesi inizia applicando la trasformata inversa di Fourier:
+\[
+\texttt{sig} = \texttt{ifft(spec)}
+\]
+Poiché la FFT di NumPy utilizza una convenzione non centrata, si applica uno
+\texttt{fftshift}:
+\[
+\texttt{sig} \leftarrow \texttt{fftshift(sig)}
+\]
+A questo punto, si recupera il componente reale del segnale sfruttando la relazione di
+Eulero:
+\[
+\text{segnale reale} = \Re\left(\frac{\texttt{sig} + \overline{\texttt{sig}}}{2}\right)
+\]
+che assicura che eventuali approssimazioni numeriche nella parte immaginaria non influenzino
+la ricostruzione.
+
+\paragraph{Riscalamento}
+La ricostruzione deve essere compensata per due fattori:
+\begin{enumerate}
+    \item l’attenuazione dell’energia dovuta alla finestra di analisi;
+    \item l’eventuale zero padding applicato nella FFT diretta.
+\end{enumerate}
+Il fattore di compensazione della finestra è:
+\[
+\texttt{rsc\_factor} = \texttt{rescale\_factor(wtype)}
+\]
+La risintesi finale è:
+\[
+\texttt{rsig} = \frac{\text{segnale reale}}{\texttt{rsc\_factor} \cdot \texttt{zpfactor}}
+\]
+
+\paragraph{Output}
+La funzione restituisce una coppia:
+\[
+\left[ \texttt{rsig},\ t \right]
+\]
+dove:
+\begin{itemize}
+    \item \texttt{rsig} è il segnale ricostruito nel dominio del tempo;
+    \item \texttt{t} è il vettore dei tempi corrispondente.
+\end{itemize}
+Funzione IFFT: componente della catena analisi--sintesi
+basata su STFT, consente la ricostruzione fedele del segnale dopo l'elaborazione
+spettrale.
+\paragraph{N. B.}
+La funzione IFFT applica una funzione finestra. Analizzando un frame singolo si nota
+una perdita di energia agli estremi, dovuta proprio alla forma della finestra scelta.
+L’uso di una finestra \emph{boxcar} (o rettangolare) sarebbe sconsigliato perché:
+
+\begin{itemize}
+    \item introduce forti discontinuità ai bordi del frame;
+    \item genera elevato \emph{spectral leakage};
+    \item peggiora la separazione tra contenuto armonico e rumore;
+    \item rende più difficile una corretta ricostruzione tramite overlap--add.
+\end{itemize}
+
+\noindent
+Finestre più morbide, come la Von Hann impiegata di default, offrono invece:
+\begin{itemize}
+    \item un miglior controllo del leakage,
+    \item una sovrapposizione più stabile tra frame consecutivi,
+    \item una risintesi più fedele del segnale originale.
+\end{itemize}
+
+\paragraph{Sul leakage nel dominio del tempo}
+Sebbene il leakage nasca nel dominio della frequenza, esso si manifesta chiaramente
+anche nel dominio temporale dopo la IFFT. In particolare:
+
+\begin{itemize}
+    \item si osservano oscillazioni indesiderate (\emph{ringing}) vicino ai bordi del frame, 
+          legate al \href{https://it.wikipedia.org/wiki/Fenomeno_di_Gibbs}{fenomeno di Gibbs};
+    \item la forma d’onda risulta leggermente distorta: appaiono piccole componenti
+          oscillanti che non erano presenti nel segnale originale;
+    \item gli estremi del frame non si annullano correttamente, creando leggere code
+          o residui temporali;
+    \item nel processo overlap--add, il leakage può produrre irregolarità o modulazioni nel
+livello del segnale, alterando l'RMS complessivo.
+          modulazioni o errori nel livello RMS complessivo.
+\end{itemize}
+In sintesi, maggiore è il leakage nello spettro, più marcati saranno gli artefatti nel dominio
+del tempo. La finestra di analisi, il suo fattore di riscalamento e la corretta gestione dello
+zero padding sono perciò elementi essenziali per garantire una ricostruzione accurata nel
+processo analisi--sintesi basato su STFT.
+
+Complessivamente, la funzione \texttt{zpifft} non si limita a calcolare una trasformata
+inversa: essa integra tutte le correzioni necessarie per compensare finestratura, zero
+padding e leakage, assicurando una risintesi coerente con l’intera pipeline di analisi spettrale.
+
+\subsubsection*{Script: rescale factor}
+\lstinputlisting[language=Python]{rescale_factor.py}
+\vspace{1em}
+La funzione \texttt{rescale\_factor} calcola il fattore di compensazione necessario
+quando si applica una finestra alla DFT o alla IDFT. Poiché una finestra non rettangolare
+(Hann, Hamming, Blackman, ecc.) attenua il segnale ai bordi, la somma dei suoi valori è
+inferiore alla lunghezza del frame: questo comporterebbe una perdita di ampiezza nella
+risintesi.
+
+La funzione genera la finestra di lunghezza \texttt{DEFAULT\_SIZE} (1024) e calcola il
+fattore:
+
+\[
+\text{rescale\_factor} = 
+\frac{\texttt{DEFAULT\_SIZE}}
+{\sum w[n]}
+\]
+dove \(w[n]\) è la finestra scelta. Se la finestra attenua molto (ad esempio Blackman),
+il fattore di riscalamento sarà maggiore; per una finestra rettangolare sarebbe pari a 1.
+
+Questo valore viene poi utilizzato nella risintesi per riportare il segnale al livello
+corretto, evitando attenuazioni indesiderate dovute alla finestratura.
+
+\subsection{Spettro di potenza}
+
+Lo \textbf{spettro di potenza} di un segnale è definito come:
+
+\[
+X_p(f) = \lvert X(f) \rvert^2
+\]
+
+Esso rappresenta la distribuzione dell’energia del segnale tra le diverse componenti in frequenza.  
+Lo spettro di potenza è molto utilizzato in analisi audio, riconoscimento vocale, studi sul timbro e in tutti i contesti in cui l'energia delle armoniche assume un significato percettivo o strutturale.
+
+\subsubsection*{\texttt{04-log\_power\_spectrum.py}}
+Lo script \href{https://gitlab.com/SMELAT/TR-2024-2025/-/blob/master/COME-02/Bernardini/TdS/CMI/A.A.2025-2026/20251124/04-log_power_spectrum.py}{\texttt{04-log\_power\_spectrum.py}}  genera un treno di impulsi, ne calcola la trasformata di Fourier con zero-padding e visualizza segnale, spettro complesso, spettro di potenza e log-spettro in un’unica figura (figura \ref{fig:power_spectrum}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/04-log_power_spectrum.png}
+    \caption{Plots dei passaggi fino al logaritmo dello spettro di potenza}
+    \label{fig:power_spectrum}
+    
+\end{figure}
+
+\subsection{Power Cepstrum}
+
+Il \textbf{power cepstrum} è una trasformazione di secondo ordine che permette di analizzare la struttura dello spettro stesso.  
+Partendo dallo spettro di potenza, si applica il logaritmo e successivamente una trasformata inversa:
+
+\[
+C_p(q) =
+\left|
+\mathcal{F}^{-1}
+\left\{
+\log \left( X_p(f) \right)
+\right\}
+\right|^2,
+\qquad X_p(f) = |X(f)|^2
+\]
+dove \(\mathcal{F}^{-1}\) rappresenta la trasformata di Fourier inversa, generalmente realizzata in forma discreta tramite IFFT, e \(X_p(f)\) indica lo spettro di potenza del segnale.
+
+Nel seguito, con \(\log\) si intende sempre il logaritmo naturale.\footnote{In questa trattazione, con \(\log\) si intende il logaritmo naturale, cioè il logaritmo in base \(e\), e non il logaritmo in base \(10\).}.
+
+Il power cepstrum è utile per evidenziare periodicità nello spettro, come:
+
+\begin{itemize}
+    \item il pitch (tramite i \emph{quefrency peaks} -- o picchi quefrenziali --);
+    \item la distanza tra armoniche;
+    \item l’inviluppo spettrale separato dalla struttura fine.
+\end{itemize}
+Questa rappresentazione è alla base dei descrittori cepstrali, tra cui gli MFCC.
+
+\subsubsection{Script: power cepstrum; procedura di calcolo}
+\lstinputlisting[language=Python]{power_cepstrum (1).py}
+\vspace{1em}
+La funzione \texttt{power\_cepstrum} implementa la procedura classica di calcolo del 
+power cepstrum.
+
+\paragraph{Fourier decomposition}
+Per prima cosa, lo script ottiene la scomposizione spettrale del segnale tramite la funzione
+\texttt{zpfft}, che applica:
+
+\begin{itemize}
+    \item una finestratura interna di lunghezza \texttt{win},
+    \item uno zero padding esterno fino a \texttt{lwin},
+    \item la FFT corretta attraverso la finestra scelta \texttt{wtype}.
+\end{itemize}
+Questo produce lo spettro complesso \texttt{spec} e il vettore delle frequenze \texttt{f}.
+
+\paragraph{Power spectrum}
+Si calcola lo spettro di potenza:
+
+\[
+\texttt{power\_spec} = |\texttt{spec}|^2
+\]
+che rappresenta la distribuzione dell’energia tra le frequenze.
+
+\paragraph{Logaritmo dello spettro di potenza}
+Per ottenere separabilità tra inviluppo e struttura armonica, si applica il logaritmo:
+
+\[
+\texttt{log\_power\_spec} = \log\left( \texttt{power\_spec} + \varepsilon \right),
+\qquad \varepsilon = 10^{-12}
+\]
+Il logaritmo rivela periodicità spettrali che poi emergono nel dominio delle quefrenze.
+
+\paragraph{Inverse FFT e calcolo del cepstrum}
+Nel calcolo del power cepstrum, la trasformata inversa deve essere una \emph{IFFT normale},
+senza compensazioni di finestra né di zero padding.  
+Per questo motivo la versione aggiornata del codice usa:
+
+\[
+(\texttt{ilogspec},\ \texttt{quefrencies}) 
+= \texttt{nifft(log\_power\_spec)}
+\]
+La funzione \texttt{nifft} esegue:
+
+\begin{itemize}
+    \item una IFFT standard;
+    \item uno shift di centering (\texttt{fftshift});
+    \item la generazione del dominio delle quefrenze.
+\end{itemize}
+A differenza di \texttt{zpifft}, \texttt{nifft} non applica alcun riscalamento: questo è
+intenzionale, perché nel cepstrum non si sta ricostruendo un segnale temporale ma una
+trasformazione analitica.
+Il power cepstrum è quindi:
+
+\[
+\texttt{cepstrum} = \left|\,\texttt{ilogspec}\,\right|^2
+\]
+
+\paragraph{Normalizzazione}
+Per rendere confrontabili cepstra di lunghezze diverse, lo script normalizza il risultato:
+
+\[
+\texttt{cepstrum} \leftarrow \frac{\texttt{cepstrum}}{N}
+\]
+dove $N$ è la lunghezza dell’IFFT.
+
+\paragraph{Output}
+La funzione restituisce:
+
+\[
+(\texttt{cepstrum},\ \texttt{quefrencies})
+\]
+dove:
+\begin{itemize}
+    \item \texttt{cepstrum} è il power cepstrum normalizzato,
+    \item \texttt{quefrencies} è il dominio delle quefrenze, che rappresenta le periodicità
+          interne dello spettro (non un tempo reale).
+\end{itemize}
+
+\paragraph{N. B. (correzione rispetto alla versione precedente)}
+In precedenza veniva utilizzata la funzione \texttt{zpifft} anche per il calcolo del cepstrum.
+Tuttavia, \texttt{zpifft} applica compensazioni dovute alla finestra e allo zero padding,
+appropriate nella sintesi temporale ma scorrette nel calcolo analitico del cepstrum.
+La versione aggiornata utilizza invece \texttt{nifft}, che realizza una IFFT pura,
+senza riscalamenti, in perfetto accordo con la definizione matematica del power cepstrum.
+
+\paragraph{Il calcolo del power cepstrum, in sintesi}
+Il calcolo del power cepstrum avviene attraverso i seguenti passaggi fondamentali:
+
+\begin{itemize}
+    \item \textbf{Finestratura del segnale}: applicazione di una finestra di lunghezza \texttt{win}
+          per isolare il frammento da analizzare.
+    \item \textbf{Zero padding}: estensione del frame alla lunghezza \texttt{lwin} tramite la funzione
+          \texttt{zpfft}, per ottenere una migliore risoluzione in frequenza.
+    \item \textbf{Calcolo della FFT}: ottenimento dello spettro complesso \texttt{spec}.
+    \item \textbf{Calcolo dello spettro di potenza}: 
+          \[
+          \texttt{power\_spec} = |\texttt{spec}|^2
+          \]
+    \item \textbf{Applicazione del logaritmo}: 
+          \[
+          \texttt{log\_power\_spec} = \ln(\texttt{power\_spec} + \varepsilon)
+          \]
+          % per separare struttura fine (armonie) e inviluppo.
+    \item \textbf{Inverse FFT non windowed}: applicazione di \texttt{nifft} al log-spettro per ottenere
+          la rappresentazione nel dominio delle quefrenze.
+    \item \textbf{Calcolo del power cepstrum}: 
+          \[
+          \texttt{cepstrum} = |\texttt{ilogspec}|^2
+          \]
+    \item \textbf{Normalizzazione}: divisione per la lunghezza dell’IFFT per rendere il risultato
+          confrontabile tra analisi diverse.
+    \item \textbf{Output finale}: il vettore \texttt{cepstrum} e il corrispondente asse delle
+          quefrenze \texttt{quefrencies}.
+\end{itemize}
+
+% Il processo consente di evidenziare periodicità spettrali — come il pitch o la distanza tra
+% armoniche — che nel dominio della frequenza risultano meno immediate da identificare.
+
+\subsubsection*{\texttt{05-cepstrum.py}}
+\href{https://gitlab.com/SMELAT/TR-2024-2025/-/blob/master/COME-02/Bernardini/TdS/CMI/A.A.2025-2026/20251124/05-cepstrum.py}{\texttt{05-cepstrum.py}} genera un treno di impulsi, ne calcola la trasformata di Fourier con zero-padding, ricava lo spettro di potenza e il log-spettro e poi applica la IFFT al log(|spec|²) per ottenere il cepstrum, che permette di separare componenti lente (filtro) e componenti periodiche (sorgente/pitch). Infine produce quattro grafici: segnale nel tempo, spettro in frequenza, cepstrum completo e cepstrum zoomato con indicazione delle regioni filtro/sorgente (figura \ref{fig:cepstrum}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/05-cepstrum.png}
+    \caption{Plot del cepstrum estratto da un treno di impulsi}
+    \label{fig:cepstrum}
+    
+\end{figure}
+
+\subsubsection{Il picco a quefrenza zero e l'interpretazione degli assi}
+
+Nel grafico del power cepstrum compare sempre un picco dominante in corrispondenza
+della \emph{quefrenza zero}, indipendentemente dal segnale analizzato. Questo è un
+comportamento atteso e rappresenta una proprietà strutturale del calcolo cepstrale.
+
+\paragraph{Perché compare un picco a quefrenza zero}
+Il motivo è che il power cepstrum è basato sulla trasformata inversa del \emph{logaritmo}
+dello spettro di potenza. In particolare:
+
+\[
+C_p(\tau) = \left| \mathcal{F}^{-1}\left\{ \log\left(|X(f)|^2\right)\right\} \right|^2
+\]
+Il logaritmo dello spettro ha sempre una componente DC (cioè un valore medio), poiché:
+
+\begin{itemize}
+    \item lo spettro di potenza è sempre non negativo;
+    \item il logaritmo rende questa distribuzione “sollevata” verso valori finiti;
+    \item il valore medio del log-spettro si traduce, tramite IFFT, in un picco esattamente
+          in \(\tau = 0\).
+\end{itemize}
+Formalmente, il picco a quefrenza zero rappresenta la \emph{parte costante} dello spettro,
+ovvero il contributo che non è legato a periodicità ma al livello energetico complessivo del
+segnale. Per questo motivo è presente in qualunque segnale e ha ampiezza tipicamente
+molto maggiore rispetto alle altre componenti cepstrali.
+
+\paragraph{Cosa rappresenta l'asse delle quefrenze}
+L'asse delle ascisse del grafico cepstrale non indica né tempo fisico né frequenza reale,
+ma un dominio artificiale detto \emph{quefrenza}.  
+Le quefrenze misurano la distanza tra componenti periodiche dello spettro: un picco a
+quefrenza \(\tau_0\) indica una periodicità nello spettro pari a \(\tau_0\) secondi.
+Per segnali armonici, questo picco è legato all’inverso del pitch fondamentale.
+
+\paragraph{Cosa rappresenta l'asse delle ordinate}
+L’asse delle ordinate nel power cepstrum rappresenta l’ampiezza della componente
+cepstrale, cioè:
+
+\[
+\text{valore}_y = |C_p(\tau)|
+\]
+con:
+
+\[
+C_p(\tau) = |\text{IFFT}(\log(|X(f)|^2))|^2
+\]
+In altre parole, sull’asse delle \(y\) troviamo l’energia associata a una particolare
+periodicità presente nello spettro.  
+Picchi più alti corrispondono a periodicità più forti o più stabili nel contenuto armonico
+del segnale.
+
+\paragraph{In sintesi}
+\begin{itemize}
+    \item Il picco a quefrenza zero riflette la componente media del log-spettro.
+    \item Le altre quefrenze indicano periodicità interne dello spettro (come il pitch).
+    \item L'asse delle \(y\) esprime l’energia delle componenti cepstrali.
+\end{itemize}
+Il picco a zero, quindi, contiene ben poche informazioni utili sulle periodicità del segnale, una conseguenza matematica inevitabile della struttura del power cepstrum.
+
+\subsection{Distinzione: real cepstrum, power cepstrum, complex cepstrum}
+Il termine \emph{cepstrum} indica una trasformazione ottenuta applicando il logaritmo
+allo spettro di un segnale e successivamente una trasformata inversa. A seconda del tipo
+di spettro utilizzato (modulo, modulo al quadrato, spettro complesso) si ottengono tre
+varianti principali: \textbf{real cepstrum}, \textbf{power cepstrum} e \textbf{complex cepstrum}.
+
+\paragraph{Real Cepstrum}
+Il real cepstrum è definito come:
+\[
+c(\tau) = \mathcal{F}^{-1}\{\log|X(f)|\}
+\]
+Caratteristiche:
+\begin{itemize}
+    \item utilizza esclusivamente il modulo dello spettro;
+    \item elimina completamente la fase;
+    \item produce un segnale reale nel dominio delle quefrenze;
+    \item permette di separare sorgente (periodicità) e filtro (inviluppo).
+\end{itemize}
+È la forma “classica” di cepstrum ed è alla base dell’analisi sorgente--filtro e della
+stima del pitch.
+
+\paragraph{Power Cepstrum}
+Il power cepstrum è una variante energetica, definita come:
+\[
+C_p(\tau) = \left|\mathcal{F}^{-1}\{\log(|X(f)|^2)\}\right|^2
+\]
+Caratteristiche:
+\begin{itemize}
+    \item utilizza lo spettro di potenza $|X|^2$ (non il modulo semplice);
+    \item enfatizza le periodicità forti del segnale;
+    \item produce valori sempre non negativi;
+    \item è più stabile numericamente e particolarmente efficace nella stima della fondamentale.
+\end{itemize}
+% È la versione utilizzata nel codice della Lezione 4.
+
+\paragraph{Complex Cepstrum}
+Il complex cepstrum è definito come:
+\[
+c_{\text{cx}}(\tau) = \mathcal{F}^{-1}\{\log X(f)\}
+\]
+dove:
+\[
+\log X(f) = \log|X(f)| + i\,\arg(X(f))
+\]
+Caratteristiche:
+\begin{itemize}
+    \item utilizza lo spettro complesso, includendo la fase;
+    \item richiede il \emph{phase unwrapping} per recuperare una fase continua;
+    \item produce un segnale complesso nel dominio delle quefrenze;
+    \item permette operazioni inverse come la deconvoluzione esatta (sorgente–filtro).
+\end{itemize}
+È la forma più generale di cepstrum e viene utilizzata in vocoding, analisi di fase e
+processi di \href{https://it.wikipedia.org/wiki/Deconvoluzione}{deconvoluzione} avanzata.
+
+\vspace{2em}
+
+\section{Lezione 5 (01/12/2025) - MFCC}
+
+\subsection{Relazione tra Cepstrum, Power Cepstrum e MFCC}
+
+La famiglia delle trasformate ``cepstrali'' nasce tutta dalla stessa idea: prendere lo
+spettro di un segnale, comprimerlo tramite il logaritmo e analizzarne le variazioni
+attraverso una trasformata inversa o un suo equivalente.  
+Il nucleo concettuale è dunque:
+
+\[
+\text{Cepstrum} = \mathcal{F}^{-1}\{\log|X(f)|\}
+\]
+A seconda delle variazioni nel procedimento (modulo o potenza, scala lineare o Mel,
+IFFT o DCT), si ottengono il \textbf{cepstrum}, il \textbf{power cepstrum} e gli
+\textbf{MFCC}.
+
+\subsubsection{Cepstrum (o Real Cepstrum)}
+
+Il cepstrum classico è definito come:
+\[
+c(\tau) = \mathcal{F}^{-1}\{\log|X(f)|\}
+\]
+Caratteristiche principali:
+\begin{itemize}
+    \item si usa il modulo dello spettro (non la potenza);
+    \item è sensibile alla forma dello spettro;
+    \item consente di separare sorgente (armonie/periodicità) e filtro (inviluppo spettrale);
+    \item l'analisi si svolge su scala di frequenze lineare.
+\end{itemize}
+È molto utilizzato in analisi vocale, nella deconvoluzione e nel riconoscimento del pitch.
+
+\subsubsection{Power Cepstrum}
+
+Il power cepstrum utilizza lo \emph{spettro di potenza}:
+
+\[
+C_p(\tau) = \left|\mathcal{F}^{-1}\{\log(|X(f)|^2)\}\right|^2
+\]
+Differenze rispetto al cepstrum classico:
+\begin{itemize}
+    \item usa la magnitudine al quadrato $|X|^2$;
+    \item spesso applica un quadrato finale;
+    \item elimina completamente la fase;
+    \item evidenzia in modo molto marcato periodicità forti (come il pitch).
+\end{itemize}
+È quindi particolarmente utile nella ricerca di periodicità spettrali, come la distanza tra
+armoniche o la frequenza fondamentale.
+
+\subsubsection{MFCC (Mel-Frequency Cepstral Coefficients)}
+
+Gli MFCC sono una versione ``percettiva'' e compressa del concetto di cepstrum.  
+La loro definizione operativa è:
+
+\[
+\text{MFCC} = \text{DCT}\!\left(
+    \log\!\left(\text{MelFilterBank}\left(|X(f)|^2\right)\right)
+\right)
+\]
+
+\noindent
+Gli MFCC si ottengono quindi tramite una catena di elaborazione specifica:
+\begin{itemize}
+    \item si usa lo spettro di potenza $|X|^2$ (come nel power cepstrum);
+    \item lo spettro viene filtrato da un banco di filtri triangolari sulla scala Mel;
+    \item si applica il logaritmo;
+    \item si applica la \textbf{DCT}, non la IFFT.
+\end{itemize}
+
+\noindent
+La DCT viene preferita perché:
+\begin{itemize}
+    \item produce coefficienti più compatti e decorrelati;
+    \item rappresenta bene l’inviluppo spettrale con pochi coefficienti;
+    \item elimina oscillazioni artificiali presenti nella IFFT.
+\end{itemize}
+
+\noindent
+Gli MFCC descrivono principalmente l’\textbf{inviluppo timbrico percepito} e non la
+periodicità del segnale.  
+Per questo motivo:
+\begin{itemize}
+    \item non sono utili per il pitch tracking,
+    \item sono invece fondamentali in riconoscimento vocale, speaker identification e classificazione audio.
+\end{itemize}
+
+\subsubsection{Schema riassuntivo}
+
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\textbf{Tipo} & \textbf{Formula} & \textbf{Trasformata} & \textbf{Scala freq.} \\
+\hline
+Cepstrum &
+$\mathcal{F}^{-1}\{\log|X|\}$ &
+IFFT &
+Lineare \\
+\hline
+Power Cepstrum &
+$\left|\mathcal{F}^{-1}\{\log|X|^2\}\right|^2$ &
+IFFT &
+Lineare \\
+\hline
+MFCC &
+DCT(log(MelFilterBank($|X|^2$))) &
+DCT &
+Mel \\
+\hline
+\end{tabular}
+\end{center}
+
+
+
+\subsubsection{Concetto centrale}
+
+La relazione tra le tre analisi pu\`o essere riassunta cos\`i:
+
+\begin{itemize}
+    \item Tutte impiegano la sequenza \textbf{FFT $\rightarrow$ log}, ma variano nella fase successiva.
+    \item \textbf{Real cepstrum} e \textbf{power cepstrum} usano la \textbf{IFFT} e servono per rilevare
+          periodicit\`a e struttura sorgente/filtro.
+    \item Gli \textbf{MFCC} usano la \textbf{DCT} e operano su una scala di frequenze percettiva (Mel),
+          mettendo in evidenza solo l’inviluppo timbrico.
+\end{itemize}
+
+\subsection{La scala dei Mel}
+
+La scala dei \textbf{Mel} è una scala percettiva delle frequenze che approssima il modo
+in cui il sistema uditivo umano percepisce l’altezza dei suoni.  
+A differenza della scala lineare in Hertz (Hz), la scala Mel è:
+
+\begin{itemize}
+    \item \textbf{quasi lineare} alle basse frequenze,
+    \item \textbf{logaritmica} alle alte frequenze.
+\end{itemize}
+Questo riflette una proprietà fondamentale dell’udito umano:
+\begin{itemize}
+    \item siamo molto sensibili alle variazioni di frequenza sotto $\sim 1$ kHz,
+    \item diventiamo progressivamente meno sensibili alle alte frequenze.
+\end{itemize}
+\subsubsection{Definizione matematica}
+
+Una delle formule più utilizzate per convertire una frequenza da Hertz a Mel è:
+
+\[
+m = 2595 \log_{10}\left(1 + \frac{f}{700}\right)
+\]
+dove:
+\begin{itemize}
+    \item $f$ è la frequenza in Hertz,
+    \item $m$ è la frequenza sulla scala Mel.
+\end{itemize}
+L’operazione inversa è:
+
+\[
+f = 700 \left(10^{\frac{m}{2595}} - 1\right)
+\]
+\subsubsection{Interpretazione percettiva}
+
+Due suoni equispaziati sulla scala Mel vengono percepiti come equidistanti
+in termini di altezza, anche se in Hertz non lo sono.  
+Questo rende la scala Mel particolarmente adatta alla modellazione del sistema uditivo.
+
+\subsubsection{Applicazione negli MFCC}
+
+Nel calcolo degli MFCC, la scala Mel viene utilizzata per costruire un
+\textbf{banco di filtri triangolari}:
+
+\begin{itemize}
+    \item le frequenze vengono prima convertite in scala Mel,
+    \item i filtri vengono distribuiti uniformemente su tale scala,
+    \item successivamente vengono riportati in Hertz per essere applicati allo spettro.
+\end{itemize}
+Questo comporta che:
+\begin{itemize}
+    \item alle basse frequenze i filtri sono \textbf{più stretti e numerosi},
+    \item alle alte frequenze sono \textbf{più larghi e meno densi}.
+\end{itemize}
+
+\subsubsection{Significato nel contesto degli MFCC}
+
+L’uso della scala Mel ha due conseguenze fondamentali:
+
+\begin{itemize}
+    \item introduce un modello percettivo dell’udito umano nella rappresentazione spettrale;
+    \item riduce l’importanza delle alte frequenze, privilegiando le componenti più rilevanti
+          per la percezione del timbro e del parlato.
+\end{itemize}
+
+\noindent
+In questo modo, gli MFCC non rappresentano semplicemente lo spettro del segnale,
+ma una sua versione \emph{percettivamente pesata}.
+
+\subsection{Procedura di calcolo degli MFCC}
+La procedura standard può essere schematizzata nei seguenti passaggi:
+
+\begin{enumerate}
+    \item \textbf{Pre--enfasi}  
+    Prima della segmentazione, il segnale viene filtrato tramite un filtro passa--alto
+    di primo ordine, detto \emph{pre--enfasi}, che enfatizza le alte frequenze:
+    \[
+    y[n] = x[n] - \alpha\, x[n-1],
+    \qquad 0.9 \leq \alpha \leq 0.97
+    \]
+    Questo passaggio compensa l’attenuazione naturale delle alte frequenze nel parlato
+    e migliora la stabilità delle successive analisi spettrali.
+
+    \item \textbf{Segmentazione e finestratura}  
+    Il segnale pre--enfatizzato viene suddiviso in frame di breve durata (tipicamente
+    20--40 ms), spesso sovrapposti, e moltiplicato per una finestra (ad esempio
+    Von Hann) per ridurre le discontinuità ai bordi.
+
+    \item \textbf{Trasformata di Fourier}  
+    Per ciascun frame si calcola la FFT, ottenendo lo spettro complesso:
+    \[
+    X(f) = \mathcal{F}\{x(t)\}
+    \]
+
+    \item \textbf{Spettro di potenza}  
+    Dallo spettro complesso si ricava lo spettro di potenza:
+    \[
+    X_p(f) = |X(f)|^2
+    \]
+    che rappresenta la distribuzione dell’energia sulle frequenze.
+
+    \item \textbf{Applicazione del banco di filtri Mel}  
+    Lo spettro di potenza viene proiettato su un banco di $M$ filtri triangolari
+    distribuiti sulla scala dei Mel, ottenendo le energie per banda:
+    \[
+    E_m = \sum_f X_p(f)\, H_m(f),
+    \qquad m = 0, \dots, M-1
+    \]
+    dove $H_m(f)$ è il $m$-esimo filtro Mel.
+
+    \item \textbf{Logaritmo delle energie Mel}  
+    Si applica il logaritmo alle energie per simulare la percezione uditiva
+    (legge di Weber--Fechner):
+    \[
+    L_m = \log(E_m)
+    \]
+
+    \item \textbf{Trasformata discreta del coseno (DCT)}  
+    Al vettore delle log-energie Mel si applica la DCT-II:
+    \[
+    C_k = \sum_{m=0}^{M-1}
+    L_m \cos\!\left(
+    \frac{\pi}{M}(m + \tfrac{1}{2})k
+    \right),
+    \qquad k = 0, \dots, M-1
+    \]
+
+    I coefficienti $C_k$ così ottenuti costituiscono i coefficienti MFCC.
+
+    \item \textbf{Selezione dei coefficienti}  
+    In pratica si conservano solo i primi 12--13 coefficienti (escludendo
+    spesso $C_0$), poiché rappresentano le variazioni lente dell’inviluppo
+    spettrale e risultano più stabili e robusti al rumore.
+\end{enumerate}
+Il risultato finale è un vettore compatto di descrittori.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{electronics-13-00875-g001.png}
+    \caption{Pipeline di calcolo degli MFCC}
+    \label{fig:MFCC_prc}
+    
+\end{figure}
+
+\newpage
+
+\subsubsection{Script utili per il calcolo degli MFCC}
+Da \href{https://gitlab.com/SMELAT/smslat/-/blob/614f001028319828a0625bc02b289ff24aa4ccfa/functions/math.py}{\texttt{math.py}}:
+\lstinputlisting[language=Python,linerange={1-2,15-20,22-26}]{math.py}
+\vspace{1em}
+\href{https://gitlab.com/SMELAT/smslat/-/blob/614f001028319828a0625bc02b289ff24aa4ccfa/functions/mel_filter_bank.py}{\texttt{mel\_filter\_bank.py}}:
+\lstinputlisting[language=Python]{mel_filter_bank.py}
+\vspace{1em}
+\href{https://gitlab.com/SMELAT/smslat/-/blob/614f001028319828a0625bc02b289ff24aa4ccfa/functions/dct_ii.py}{\texttt{dct\_ii}}:
+\lstinputlisting[language=Python]{dct_ii.py}
+\vspace{1em}
+Script per il calcolo e la visualizzazione dei coefficienti (\href{https://gitlab.com/SMELAT/TR-2024-2025/-/blob/6cb9c852f3750be557d13543836f742f56d7be0e/COME-02/Bernardini/TdS/CMI/A.A.2025-2026/20251201/10-mfcc.py}{\texttt{10-mfcc.py}}):
+\lstinputlisting[language=Python]{10-mfcc.py}
+
+\subsection{Altre considerazioni sugli MFCC e dettagli}
+\subsubsection{Questione della correlazione}
+\lstinputlisting[language=Python]{N04-correlation_problem.py}
+\subsubsection{Significato e interpretazione dei coefficienti}
+\lstinputlisting[language=Python]{N12-mfcc_bands_meaning.py}
+\lstinputlisting[language=Python]{N07-physical_interpretation_of_dct_coefficients.py}
+\lstinputlisting[language=Python]{N14-coef_quick_ref.py}
+\subsubsection{Pattern tipici di MFCC per suoni vocali}
+\lstinputlisting[language=Python]{N13-mfcc_practical_demo.py}
+\subsubsection{Utilizzo della DCT-II: ragione matematica}
+\lstinputlisting[language=Python]{N08-KLT_transform.py}
+
+\subsection{Chiarimenti}
+
+\subsubsection{Trasformata del Coseno (DCT)}
+
+La \textbf{Discrete Cosine Transform} (DCT) è una trasformata lineare che proietta un
+segnale discreto su una base di funzioni coseno. Il tipo più utilizzato negli MFCC è la
+\emph{DCT-II}, definita, per un vettore $x[n]$ di lunghezza $N$, come:
+
+\[
+X[k] = \sum_{n=0}^{N-1}
+x[n] \, \cos\!\left(
+\frac{\pi}{N}(n + \tfrac{1}{2})k
+\right),
+\qquad k = 0, \dots, N-1
+\]
+La DCT presenta diverse proprietà che la rendono particolarmente utile nel calcolo degli
+MFCC:
+
+\begin{itemize}
+    \item produce coefficienti \emph{real-valued} (nessuna parte complessa);
+    \item effettua una decorrelazione efficace dei dati;
+    \item concentra la maggior parte dell'energia nei primi coefficienti,
+          consentendo un'elevata compressione informativa.
+\end{itemize}
+
+\paragraph{Perché la DCT è considerata una trasformata ``bidimensionale''}
+Nel contesto degli MFCC, si dice talvolta che la DCT è una trasformata ``bidimensionale''.
+Questa definizione non indica che la trasformata operi realmente su due variabili (come
+una DCT 2-D usata nelle immagini), bensì che:
+
+\begin{enumerate}
+    \item la trasformata agisce su un asse (l’indice dei filtri Mel), ma
+    \item i coefficienti risultanti sono interpretabili come \emph{componenti di una base}
+          avente forma oscillante (coseni) con ampiezza e frequenza variabile.
+\end{enumerate}
+In questo senso, il segnale viene rappresentato come combinazione di funzioni coseno
+organizzate lungo due ``dimensioni concettuali'':
+
+\begin{itemize}
+    \item la \textbf{dimensione originale}: l’indice del filtro Mel (asse orizzontale),
+    \item la \textbf{dimensione trasformazionale}: l’indice della base coseno (asse verticale).
+\end{itemize}
+Questa struttura a due assi (input dei filtri Mel vs.\ ordine dei coefficienti DCT) fa sì che
+la DCT organizzi l’informazione del segnale in modo analogo a una matrice, pur agendo
+su un vettore monodimensionale.
+
+\paragraph{Interpretazione pratica negli MFCC}
+Nei coefficienti MFCC:
+\begin{itemize}
+    \item i primi coefficienti (basso ordine DCT) rappresentano l’inviluppo globale dello
+          spettro sulla scala Mel;
+    \item i coefficienti successivi rappresentano variazioni sempre più rapide
+          dell’inviluppo (oscillazioni ad alta frequenza del coseno).
+\end{itemize}
+La trasformata del coseno, quindi, agisce come un meccanismo di
+\emph{decorrelazione + compressione}, convertendo un vettore di log-energie Mel in un
+insieme di coefficienti significativamente più informativi e compatti.
+
+\subsubsection{Numero di filtri Mel e dimensione della DCT}
+
+Nel calcolo degli MFCC, dopo aver ottenuto lo spettro di potenza $|X(f)|^2$, questo viene
+filtrato tramite un banco di $M$ filtri triangolari sulla scala Mel (tipicamente
+$M = 26$).  
+Ogni filtro triangolare restituisce un singolo valore energetico:
+
+\[
+E_m = \sum_{f} |X(f)|^2 \, H_m(f),
+\qquad m = 0,\dots,M-1
+\]
+dove $H_m(f)$ è la risposta in frequenza del filtro Mel numero $m$.  
+Il risultato è un vettore di $M$ energie Mel:
+
+\[
+\mathbf{E} = [E_0, E_1, \dots, E_{M-1}]
+\]
+
+\paragraph{Applicazione del logaritmo}
+Si applica il logaritmo a ciascun valore:
+
+\[
+L_m = \log(E_m), \qquad m = 0,\dots,M-1
+\]
+ottenendo un vettore di $M$ valori log-energetici.
+
+\paragraph{La DCT come trasformata applicata su $M$ punti}
+A questo punto la \textbf{DCT-II} viene applicata direttamente al vettore
+$\mathbf{L}$ di lunghezza $M$:
+
+\[
+C_k =
+\sum_{m=0}^{M-1}
+L_m \cos\!\left(
+\frac{\pi}{M} (m + \tfrac{1}{2}) k
+\right),
+\qquad k = 0,\dots,M-1
+\]
+Dunque, se i filtri triangolari sono 26, la DCT viene applicata a un vettore di
+\emph{26 valori}, generando \emph{26 coefficienti cepstrali grezzi}.
+
+\paragraph{Perché la DCT è considerata ``bidimensionale'' in questo contesto}
+La DCT è matematicamente una trasformata monodimensionale, ma nel contesto degli
+MFCC si parla talvolta di trasformata ``bidimensionale'' in senso concettuale.  
+Ciò deriva dal fatto che l’operazione crea una rappresentazione organizzata lungo due
+assi:
+
+\begin{itemize}
+    \item l'asse dei \textbf{filtri Mel} ($m = 0,\dots,M-1$), cioè le bande percettive;
+    \item l'asse dei \textbf{coefficienti cepstrali} ($k = 0,\dots,M-1$), cioè le basi coseno
+          con frequenza crescente.
+\end{itemize}
+La DCT mappa quindi un vettore monodimensionale in una struttura che ha una
+interpretazione ``a due dimensioni'': l'input è indicizzato per banda Mel, l'output per
+ordine del coefficiente.  
+Non si tratta di una DCT 2-D (come nel caso delle immagini), ma di una trasformata che
+organizza l’informazione lungo due indici concettualmente indipendenti.
+
+\paragraph{Riduzione del numero di coefficienti}
+Sebbene la DCT produca $M$ coefficienti, nella pratica degli MFCC si conservano
+soltanto i primi 12--13:
+
+\[
+\text{MFCC} = [C_1, C_2, \dots, C_{12}]
+\]
+poiché i coefficienti di ordine basso rappresentano l’inviluppo spettrale, mentre quelli ad
+alto ordine descrivono variazioni troppo rapide e poco rilevanti dal punto di vista
+percussivo e percettivo.
+
+\subsubsection{Chiarimento sui coefficienti utilizzati negli MFCC}
+
+Un equivoco molto comune riguarda la scelta dei coefficienti MFCC: si pensa che
+utilizzare i ``primi 12--13 coefficienti'' significhi conservare le prime 12--13 energie
+Mel, cioè quelle provenienti dalle frequenze più basse.  
+Questo è \emph{errato}.
+La verità è la seguente.
+
+\paragraph{I coefficienti MFCC non sono le energie Mel}
+Il banco di $M$ filtri triangolari (tipicamente $M = 26$) produce un vettore di $M$
+valori:
+\[
+\mathbf{L} = [L_0, L_1, \dots, L_{M-1}]
+\]
+dove ciascun $L_m$ è il logaritmo dell’energia nella banda Mel $m$.
+
+Questi valori \emph{non} sono i coefficienti MFCC: rappresentano solo il punto di
+partenza della trasformazione.
+
+\paragraph{La DCT mescola tutte le bande Mel}
+Gli MFCC si ottengono applicando la DCT-II al vettore $\mathbf{L}$:
+\[
+C_k = \sum_{m=0}^{M-1}
+L_m \cos\!\left(
+\frac{\pi}{M}(m + \tfrac{1}{2})k
+\right),
+\qquad k = 0,\dots,M-1
+\]
+Ogni coefficiente $C_k$ è dunque una \emph{combinazione lineare} di tutti i valori $L_m$,
+incluse le bande Mel più alte.  
+Gli MFCC non rappresentano singole zone di frequenza, ma una descrizione compressa
+dell'inviluppo spettrale complessivo.
+
+\paragraph{Perché il numero di coefficienti dopo la DCT è uguale al numero delle bande Mel}
+La DCT è una trasformazione lineare che non modifica la dimensionalità del vettore.  
+Matematicamente:
+\[
+\text{DCT} : \mathbb{R}^M \longrightarrow \mathbb{R}^M.
+\]
+Ciò significa che:
+\begin{itemize}
+    \item in ingresso vi sono $M$ log-energie Mel,
+    \item la DCT può essere vista come una matrice $M \times M$,
+    \item in uscita vengono generati esattamente $M$ coefficienti $C_k$.
+\end{itemize}
+Quindi, se si usano 26 filtri Mel, dopo la DCT si ottengono sempre 26 coefficienti.  
+Solo successivamente si decide di conservarne 12--13 per ragioni percettive e pratiche,
+non perché la trasformata riduca la dimensionalità.
+
+\paragraph{Perché si prendono solo i primi 12--13 coefficienti}
+I coefficienti di ordine basso ($C_1, C_2, \dots, C_{12}$):
+\begin{itemize}
+    \item rappresentano variazioni lente dell’inviluppo spettrale,
+    \item sono stabili e poco influenzati dal rumore,
+    \item descrivono le caratteristiche timbriche rilevanti per parlato e suoni musicali.
+\end{itemize}
+I coefficienti di ordine alto ($C_{13}, \dots, C_{M-1}$):
+\begin{itemize}
+    \item rappresentano variazioni rapide sulla scala Mel,
+    \item catturano dettagli fini, spesso dovuti a rumore o armoniche molto alte,
+    \item vengono generalmente scartati perché poco significativi dal punto di vista percettivo.
+\end{itemize}
+
+\paragraph{Conclusione}
+Non si scelgono i primi 12--13 filtri Mel, ma i primi 12--13 \emph{coefficienti DCT},
+che costituiscono una sintesi globale dell'inviluppo Mel-spettrale.  
+\[
+\text{MFCC} = \text{informazione timbrica compatta, basata su tutte le bande Mel}.
+\]
+Le bande più alte contribuiscono pienamente agli MFCC, ma il loro contributo si riflette
+nei coefficienti di ordine più elevato della DCT, che vengono poi scartati poiché meno
+rilevanti percettivamente.
+
+\subsubsection{Rappresentazione grafica tempo--descrittore}
+Figura \ref{fig:mfcc_tempo-desc}: rappresentazione grafica tempo--descrittore.
+È da notare che sebbene gli MFCC vengano talvolta rappresentati in grafici con l’asse orizzontale indicante il tempo, tale rappresentazione non implica che i coefficienti MFCC appartengano al dominio temporale. Ogni vettore MFCC descrive un singolo frame ed è definito nel dominio cepstrale (quefrenziale), mentre l’asse temporale rappresenta semplicemente la successione dei frame nel tempo.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/mfcc_graph.jpg}
+    \caption{Tipica rappresentazione grafica tempo--descrittore degli MFCC}
+    \label{fig:mfcc_tempo-desc}
+    
+\end{figure}
+
+\vspace{2em}
+
+\section{Lezione 6 (15/12/2025) - Introduzione alle reti neurali (parte 1)}
+
+Vengono introdotti i concetti fondamentali di \textbf{machine learning},
+\textbf{intelligenza artificiale} e \textbf{reti neurali}, collocati in un contesto
+storico, matematico e computazionale. L'obiettivo, in prima analisi, è comprendere come i moderni
+modelli di apprendimento automatico derivino da problemi classici di calcolabilità e
+da modelli matematici della computazione.
+
+\subsection{Contesto storico e teorico}
+
+\paragraph{Problemi di calcolabilità}
+All'inizio del XX secolo, David Hilbert pose una serie di problemi fondamentali sulla
+formalizzazione della matematica, tra cui il problema della completezza degli insiemi
+e della decidibilità dei sistemi formali.  
+
+I risultati di Kurt Gödel dimostrarono che esistono sistemi formalmente corretti ma
+\emph{non completi}: esistono proposizioni vere che non possono essere dimostrate
+all'interno del sistema stesso. Da ciò discende l'esistenza di problemi
+\emph{non calcolabili}.
+
+\paragraph{Macchine di Turing}
+Alan Turing formalizzò il concetto di calcolo introducendo la \emph{macchina di Turing},
+un modello astratto capace di manipolare simboli su un nastro secondo regole
+deterministiche.  
+Questo modello, pur estremamente semplice (basato su operazioni elementari, fino al
+livello di un singolo bit), è in grado di descrivere qualunque computazione
+eseguibile.
+
+Il concetto di \emph{Turing-completezza} diventa centrale anche nel machine learning:
+le reti neurali sufficientemente complesse sono, in linea di principio,
+Turing-complete.
+
+\paragraph{Shannon e Von Neumann}
+Claude Shannon gettò le basi della \emph{teoria dell'informazione}, introducendo una
+misura quantitativa dell'informazione e collegando la logica booleana ai circuiti
+elettrici.\\
+John Von Neumann formalizzò l'architettura dei calcolatori moderni, basata su:
+\begin{itemize}
+    \item unità di calcolo,
+    \item memoria,
+    \item programma memorizzato.
+\end{itemize}
+
+\noindent
+Questa architettura rimane il riferimento anche per l'implementazione pratica delle
+reti neurali.
+
+\subsection{Dalle macchine simboliche all'apprendimento}
+
+\paragraph{Machine learning}
+A differenza dei modelli simbolici classici, il machine learning non si basa su regole
+esplicite, ma su sistemi che \emph{apprendono} una funzione a partire dai dati.  
+Il comportamento della macchina non è programmato direttamente, ma emerge dalla
+modifica iterativa dei parametri interni.
+
+\begin{comment}
+Un elemento centrale è la \textbf{gradient descent}, una procedura di ottimizzazione che
+permette di minimizzare una funzione di errore muovendosi lungo la direzione opposta
+al gradiente.
+\end{comment}
+
+\subsection{Il modello del percettrone}
+
+\paragraph{Percettrone di Rosenblatt}
+Il percettrone, introdotto da Frank Rosenblatt, è il modello elementare di neurone
+artificiale. Esso calcola una combinazione lineare degli input:
+\[
+y = \sum_i w_i x_i + b
+\]
+seguita da una funzione di attivazione.
+
+\paragraph{Percettroni e pesi: una distinzione fondamentale}
+
+I \emph{percettroni} e i \emph{pesi} non sono la stessa cosa. È importante chiarire con precisione il ruolo
+di ciascun elemento.
+
+\paragraph{Il percettrone}
+Il percettrone (o neurone artificiale) è l’unità di calcolo fondamentale di una rete
+neurale. Esso:
+\begin{itemize}
+    \item riceve un insieme di input $x_i$;
+    \item combina tali input tramite pesi $w_i$;
+    \item applica una funzione di attivazione non lineare.
+\end{itemize}
+Formalmente, il comportamento di un percettrone è descritto da:
+\[
+y = \phi\!\left(\sum_i w_i x_i + b\right)
+\]
+dove $\phi(\cdot)$ è la funzione di attivazione e $b$ è il bias.
+
+Il percettrone è dunque una \emph{struttura fissa}: la sua forma non cambia durante il
+training.
+
+\paragraph{I pesi}
+I pesi $w_i$ non sono percettroni né neuroni, ma \emph{parametri numerici} associati agli
+input del percettrone. Essi determinano l'importanza relativa di ciascun input nel
+calcolo dell'output.
+
+In generale:
+\[
+w_i \in \mathbb{R}
+\]
+cioè i pesi possono assumere valori reali positivi o negativi e non sono limitati
+all'intervallo $[0,1]$.
+
+Durante il training della rete neurale, l'apprendimento consiste proprio
+nell'aggiornamento iterativo dei pesi tramite algoritmi di ottimizzazione (ad esempio gradient descent).
+
+\paragraph{Analogia biologica}
+Una rete neurale è ispirata al cervello, quindi:
+\begin{itemize}
+    \item \textbf{Neuroni}: unità di elaborazione;
+    \item \textbf{Sinapsi}: connessioni tra neuroni (pesi);
+    \item \textbf{Potenziale d'azione}: funzione di attivazione.
+\end{itemize}
+
+\paragraph{Pesi e funzione di attivazione}
+Talvolta si associa erroneamente l'intervallo $[0,1]$ ai pesi. In realtà, tale
+limitazione riguarda \emph{l'output del neurone}, non i pesi, quando si utilizzano
+specifiche funzioni di attivazione.
+
+Ad esempio, nel caso della funzione sigmoide:
+\[
+\sigma(x) = \frac{1}{1 + e^{-x}}
+\]
+l'output del neurone è compreso tra 0 e 1, indipendentemente dal valore dei pesi.
+
+Con altre funzioni di attivazione:
+\begin{itemize}
+    \item \textbf{tanh}: output in $(-1,1)$;
+    \item \textbf{ReLU}: output in $[0, +\infty)$;
+    \item \textbf{step}: output binario.
+\end{itemize}
+
+\paragraph{Interpretazione concettuale}
+Il percettrone rappresenta l'unità di elaborazione, mentre i pesi costituiscono la
+\emph{memoria adattiva} della rete.  
+In questo senso, la conoscenza appresa da una rete neurale non risiede nei neuroni
+stessi, ma nei valori dei pesi che vengono progressivamente modificati durante il
+training.
+
+\paragraph{Funzioni di attivazione}
+Le funzioni di attivazione determinano il comportamento non lineare del neurone. Tra
+quelle discusse:
+\begin{itemize}
+    \item \textbf{Step function}: semplice ed economica, ma non derivabile;
+    \item \textbf{Sigmoide}: continua e derivabile, ma computazionalmente più costosa;
+    \item \textbf{Tanh (tangente iperbolica)}: simile alla sigmoide, ma centrata in zero;
+    \item \textbf{ReLU}: semplice ed efficiente, tipicamente per strati nascosti;
+    \item \textbf{Leaky ReLU}: variante della ReLU che evita neuroni inattivi.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/act_func.png}
+    \caption{Alcune funzioni di attivazione}
+    \label{fig:attivazione}
+    
+\end{figure}
+
+\paragraph{Training e loss}
+L'apprendimento avviene minimizzando una funzione di \emph{loss}, che misura l'errore
+tra output desiderato e output reale.  
+Il processo si articola in:
+\begin{itemize}
+    \item \textbf{forward pass}: calcolo dell'output;
+    \item \textbf{backward pass}: propagazione dell'errore e aggiornamento dei pesi
+          tramite derivata.
+\end{itemize}
+Ogni iterazione completa prende il nome di \emph{epoca}.
+
+\paragraph{Limiti del percettrone}
+Il percettrone è in grado di risolvere solo problemi con \emph{confine decisionale
+lineare}.  
+Ad esempio:
+\begin{itemize}
+    \item l'operatore logico AND è correttamente appreso;
+    \item l'operatore XOR non è risolvibile con un singolo percettrone.
+\end{itemize}
+
+\subsection{Reti neurali multistrato}
+
+\paragraph{Reti a più layer}
+Per superare i limiti del percettrone singolo, si introducono reti neurali composte da
+più strati di neuroni.  
+Ogni layer applica una trasformazione non lineare, permettendo di modellare relazioni
+complesse e non lineari.
+
+\paragraph{Esempio di rete}
+A lezione è stato mostrato uno script che implementa una rete neurale con tre layer,
+ad esempio con architettura:
+\[
+2 \rightarrow 4 \rightarrow 1
+\]
+dove:
+\begin{itemize}
+    \item il primo layer riceve gli input,
+    \item i layer successivi contengono neuroni con diverse funzioni di attivazione.
+\end{itemize}
+
+\noindent
+Le moltiplicazioni tra i pesi dei neuroni di un layer con quelli del layer successivo seguono la logica della moltiplicazione fra matrici (figura \ref{fig:nnmult}).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/nnmult.png}
+    \caption{Esemplificazione di una rete neurale composta da tre layer ($3 \rightarrow 4 \rightarrow 2$)}
+    \label{fig:nnmult}
+    
+\end{figure}
+% inserire script
+\subsubsection{Fondamenti teorici dell’addestramento delle reti neurali}
+
+L’addestramento di una rete neurale multistrato consiste nell’adattamento iterativo dei
+pesi interni al fine di minimizzare una misura dell’errore tra l’output prodotto dalla
+rete e l’output desiderato. Questo processo si basa su alcuni principi matematici
+fondamentali.
+
+\paragraph{Funzione di loss}
+Il comportamento della rete è valutato tramite una \emph{funzione di loss}
+(o funzione di costo), che quantifica l’errore di predizione:
+\[
+\mathcal{L} = \mathcal{L}(y_{\text{pred}}, y_{\text{target}})
+\]
+La funzione di loss fornisce un valore scalare che indica quanto l’output della rete si
+discosta dal risultato atteso.
+
+\paragraph{Derivabilità e ruolo della derivata}
+Affinché l’errore possa essere minimizzato in modo efficiente, la funzione di loss deve
+essere \emph{derivabile} rispetto ai pesi della rete.  
+La derivata della loss indica:
+\begin{itemize}
+    \item la direzione in cui l’errore cresce o diminuisce;
+    \item la sensibilità dell’errore rispetto a ciascun peso.
+\end{itemize}
+Questo rende possibile l’applicazione del calcolo differenziale al problema
+dell’apprendimento.
+
+\paragraph{Gradient descent}
+Il metodo di ottimizzazione più comune è il \emph{gradient descent}.  
+I pesi vengono aggiornati muovendosi nella direzione opposta al gradiente della funzione
+di loss:
+\[
+w \leftarrow w - \eta \frac{\partial \mathcal{L}}{\partial w}
+\]
+dove $\eta$ è il \emph{learning rate}.  
+Questo procedimento consente di ridurre progressivamente l’errore attraverso iterazioni
+successive.
+
+\paragraph{Forward e backward pass}
+L’addestramento avviene in due fasi complementari:
+\begin{itemize}
+    \item \textbf{forward pass}: propagazione degli input attraverso la rete per ottenere
+          l’output;
+    \item \textbf{backward pass}: propagazione all’indietro dell’errore, durante la quale
+          si calcolano le derivate della loss rispetto ai pesi (backpropagation).
+\end{itemize}
+
+\paragraph{Self-training}
+Le reti neurali operano in regime di \emph{self-training}: non esistono regole esplicite
+codificate dal programmatore, ma la rete modifica autonomamente i propri parametri sulla
+base dell’errore osservato.  
+Il programmatore definisce:
+\begin{itemize}
+    \item l’architettura della rete;
+    \item la funzione di loss;
+    \item il metodo di ottimizzazione.
+\end{itemize}
+L’apprendimento vero e proprio emerge dall’interazione tra dati, loss e aggiornamento dei
+pesi.
+
+\paragraph{Epoca}
+Un’\emph{epoca} corrisponde a un passaggio completo dell’intero insieme di dati di
+addestramento attraverso la rete.  
+Durante ogni epoca, i pesi vengono aggiornati più volte; il training consiste
+nell’eseguire un numero elevato di epoche fino a quando la loss converge o smette di
+diminuire significativamente.
+
+
+\subsection{Considerazioni sull'IA contemporanea}
+
+\paragraph{Large Language Models}
+I modelli linguistici di grandi dimensioni (LLM) mostrano capacità notevoli nella
+manipolazione simbolica e linguistica, ma rimangono lontani da una forma di
+intelligenza senziente.  
+La sfera linguistica è evolutivamente recente nel cervello umano, mentre le capacità
+sensoriali e motorie risultano molto più fondamentali.
+
+\paragraph{Aspetti biologici e energetici}
+È stato sottolineato come:
+\begin{itemize}
+    \item i neuroni biologici abbiano una frequenza di attivazione dell'ordine di 200 Hz;
+    \item la memoria elettrica sia rapida ma transitoria;
+    \item la memoria chimica sia persistente ma meno frequentemente utilizzata;
+    \item i modelli di IA attuali abbiano un consumo energetico estremamente elevato.
+\end{itemize}
+Questi aspetti evidenziano le profonde differenze tra intelligenza artificiale e
+intelligenza biologica.
+
+\subsection{Implementazione step by step}
+
+\subsubsection{Step 1: Il mattoncino base - il percettrone}
+\lstinputlisting[language=Python]{Step1.py}
+\subsubsection{Step 2: Rete neurale a più strati}
+\lstinputlisting[language=Python]{Step2.py}
+\subsubsection{Step 3: Rete neurale completa con backpropagation}
+\lstinputlisting[language=Python]{Step3.py}
+
+\vspace{2em}
+
+\section{Lezione 7 (12/01/2026) - Introduzione alle reti neurali (parte 2)}
+\subsection{Rete neurale con strati nascosti e il problema XOR}
+\lstinputlisting[language=Python]{16_rete_neurale_xor.py}
+
+\subsection{Esercitazioni}
+\lstinputlisting[language=Python]{19_esercitazioni.py}
+
+\subsection{Sintesi dei concetti chiave}
+
+\subsubsection{Feedforward (propagazione in avanti)}
+
+Nel processo di \textbf{feedforward}, l'input attraversa la rete neurale passando attraverso i pesi e le funzioni di attivazione di ciascun neurone.
+Ogni strato applica una trasformazione del tipo:
+
+\[
+\mathbf{z}^{(l)} = \mathbf{W}^{(l)} \mathbf{x}^{(l-1)} + \mathbf{b}^{(l)}
+\]
+
+\[
+\mathbf{x}^{(l)} = \sigma(\mathbf{z}^{(l)})
+\]
+dove:
+\begin{itemize}
+    \item $\mathbf{W}^{(l)}$ sono i pesi del livello $l$;
+    \item $\mathbf{b}^{(l)}$ è il bias;
+    \item $\sigma(\cdot)$ è la funzione di attivazione.
+\end{itemize}
+Ogni strato trasforma progressivamente la rappresentazione dei dati, passando da una rappresentazione grezza a una sempre più astratta.
+
+\subsubsection{Backpropagation (retropropagazione)}
+
+La \textbf{backpropagation} è l’algoritmo utilizzato per calcolare i gradienti della funzione di costo rispetto ai parametri della rete.
+
+\begin{itemize}
+    \item Si basa sulla \textbf{regola della catena} del calcolo differenziale;
+    \item consente di calcolare efficientemente le derivate parziali;
+    \item evita il ricalcolo ridondante dei gradienti.
+\end{itemize}
+L’errore viene propagato:
+
+\begin{center}
+\textbf{dall’output verso l’input}
+\end{center}
+cioè in direzione opposta rispetto al feedforward.
+
+\subsubsection{Gradient descent (discesa del gradiente)}
+
+La \textbf{gradient descent} è l’algoritmo di ottimizzazione utilizzato per aggiornare i parametri della rete.
+L’idea è:
+
+\begin{center}
+\textbf{seguire la direzione opposta al gradiente della funzione di costo}
+\end{center}
+
+\[
+\theta \leftarrow \theta - \eta \nabla J(\theta)
+\]
+dove:
+\begin{itemize}
+    \item $\theta$ rappresenta i parametri (pesi e bias);
+    \item $\eta$ è il \textbf{learning rate};
+    \item $\nabla J(\theta)$ è il gradiente della funzione di costo.
+\end{itemize}
+
+\paragraph{Ruolo del learning rate}
+Il learning rate controlla la dimensione del passo:
+
+\begin{itemize}
+    \item troppo grande $\rightarrow$ rischio di divergenza;
+    \item troppo piccolo $\rightarrow$ apprendimento lento.
+\end{itemize}
+
+\subsubsection{Funzioni di attivazione}
+
+Le funzioni di attivazione sono applicate all’uscita lineare dei neuroni e hanno un ruolo fondamentale:
+
+\begin{itemize}
+    \item introducono \textbf{non-linearità} (senza di esse, la rete sarebbe equivalente a una trasformazione lineare);
+    \item permettono alla rete di approssimare funzioni complesse;
+    \item influenzano la dinamica dell’apprendimento.
+\end{itemize}
+
+\paragraph{Tipologie principali}
+
+\begin{itemize}
+    \item \textbf{Sigmoide}:
+    \[
+    \sigma(x) = \frac{1}{1 + e^{-x}}
+    \]
+    Comprende valori tra 0 e 1, ma soffre di \textit{vanishing gradient}\footnote{Il \textit{vanishing gradient} (gradiente che svanisce) è un problema che si verifica durante l’addestramento delle reti neurali profonde, in cui i gradienti della funzione di costo diventano molto piccoli man mano che si propagano all’indietro nei livelli iniziali della rete. Questo comporta aggiornamenti dei pesi trascurabili nei primi strati, rallentando o impedendo l’apprendimento. Il fenomeno è particolarmente accentuato con funzioni di attivazione come la sigmoide o la tanh, le cui derivate sono limitate e tendono a zero per valori elevati in modulo.}.
+
+    \item \textbf{Tanh}:
+    \[
+    \tanh(x)
+    \]
+    Output tra -1 e 1, centrata in zero.
+
+    \item \textbf{ReLU (Rectified Linear Unit)}:
+    \[
+    \text{ReLU}(x) = \max(0, x)
+    \]
+    Semplice ed efficiente, molto usata nelle reti profonde.
+
+\end{itemize}
+
+\paragraph{Osservazione}
+
+La scelta della funzione di attivazione influisce su:
+
+\begin{itemize}
+    \item velocità di convergenza;
+    \item stabilità dell’apprendimento;
+    \item capacità espressiva della rete.
+\end{itemize}
+
+
+\subsection{Reti neurali e feature extraction}
+
+Le reti neurali introducono un cambio di paradigma rispetto all’approccio tradizionale basato su descrittori progettati manualmente: invece di definire esplicitamente le feature, è possibile \textbf{apprenderle direttamente dai dati}.
+
+Durante l’addestramento, i diversi strati della rete costruiscono rappresentazioni interne via via più astratte. I primi livelli catturano strutture locali (ad esempio distribuzioni spettrali o variazioni energetiche), mentre gli strati più profondi codificano proprietà di livello superiore, come il timbro, la struttura ritmica o caratteristiche distintive della sorgente sonora.
+
+In questo senso, una rete neurale può essere interpretata non solo come un classificatore, ma come una funzione di trasformazione:
+
+\[
+x(t) \rightarrow \mathbf{z}
+\]
+dove $\mathbf{z}$ rappresenta uno spazio di feature apprese (\textit{spazio latente}), in cui l’informazione rilevante è compressa e organizzata in modo più utile per il compito specifico.
+
+Questo approccio presenta alcuni vantaggi rispetto ai metodi classici:
+\begin{itemize}
+    \item capacità di adattarsi a contesti diversi senza ridefinire manualmente i descrittori;
+    \item possibilità di catturare relazioni non lineari e strutture complesse;
+    \item integrazione diretta tra estrazione delle feature e fase di apprendimento.
+\end{itemize}
+Nella pratica, le reti neurali possono essere utilizzate sia a partire da feature tradizionali (come MFCC), sia direttamente su rappresentazioni più grezze (ad esempio spettrogrammi), rendendo la distinzione tra feature extraction e modellazione sempre meno netta.
+
+\paragraph{Esempio applicativo}
+
+La figura \ref{fig:classmfcc} mostra un tipico schema di utilizzo delle reti neurali nel contesto audio. In fase di addestramento, segnali provenienti da diversi parlanti vengono trasformati in feature (ad esempio pitch e MFCC), che costituiscono l’input del modello. La rete apprende così una rappresentazione interna capace di distinguere tra le diverse sorgenti.
+
+In fase di inferenza, un segnale sconosciuto viene sottoposto allo stesso processo di estrazione delle feature e proiettato nello spazio appreso, permettendo al modello di effettuare una classificazione (ad esempio identificare il parlante).
+
+Questo schema evidenzia come la feature extraction e il modello neurale siano strettamente integrati. Ovviamente, la qualità delle rappresentazioni estratte influisce direttamente sulle prestazioni del sistema.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.94\textwidth]{SpeakerIdentificationUsingPitchAndMFCCExample_01.png}
+    \caption{Schema di un sistema di identificazione del parlante: le feature estratte (ad esempio pitch e MFCC) vengono utilizzate per addestrare un modello neurale e per classificare segnali audio sconosciuti}
+    \label{fig:classmfcc}
+    
+\end{figure}
+
+\vspace{2em}
+
+\section{Lezione 8 (19/01/2026) - Introduzione a FAUST}
+La lezione introduce \textbf{Faust} (\emph{Functional Audio Stream}), un linguaggio di
+programmazione dichiarativo e funzionale progettato specificamente per la sintesi e
+l’elaborazione del segnale audio in tempo reale.  
+Faust è un linguaggio ad alto livello orientato al \emph{Digital Signal Processing} (DSP),
+principalmente nel dominio temporale, e consente di descrivere algoritmi audio in modo
+astratto e compatto.
+
+Il cuore di Faust è il suo \emph{compilatore}, che traduce una specifica DSP scritta in
+Faust in codice efficiente per diversi linguaggi di programmazione generici, tra cui
+\texttt{C}, \texttt{C++}, \texttt{Rust}, \texttt{LLVM bitcode}, \texttt{WebAssembly},
+\texttt{Java}, e altri. Il codice generato è altamente ottimizzato e adatto ad applicazioni
+di signal processing ad alte prestazioni, inclusi plug-in audio e sistemi real-time.
+In questo senso, Faust può essere considerato un’alternativa concettuale a \texttt{C++},
+pur risultando più semplice e intuitivo da apprendere.
+
+Un elemento fondamentale dell’ecosistema Faust è il sistema di \emph{architetture}.
+L’architettura è un insieme di file scritti in un linguaggio di programmazione tradizionale
+(tipicamente \texttt{C++}) che definisce:
+\begin{itemize}
+    \item l’ambiente di esecuzione del DSP,
+    \item le modalità di input/output audio,
+    \item l’integrazione con il sistema operativo o con uno standard specifico
+          (plug-in, applicazione standalone, web, mobile, ecc.).
+\end{itemize}
+Grazie alle architetture, lo stesso codice DSP Faust può essere compilato in oggetti molto
+diversi, come plug-in audio, applicazioni standalone, app per smartphone o applicazioni
+web, senza modificare la descrizione del processo di elaborazione del segnale.
+
+Faust rappresenta quindi un cambio di paradigma rispetto alla programmazione imperativa
+tradizionale: il programmatore non descrive una sequenza di istruzioni, ma definisce una
+\emph{rete di trasformazioni del segnale}, lasciando al compilatore il compito di generare
+un’implementazione efficiente per la piattaforma di destinazione.
+
+
+\subsection{Motivazioni e contesto}
+
+\paragraph{Perché Faust}
+Faust nasce dall’esigenza di:
+\begin{itemize}
+    \item descrivere algoritmi DSP in modo matematicamente chiaro;
+    \item ottenere codice altamente ottimizzato;
+    \item separare la descrizione del \emph{processo audio} dalla sua
+          \emph{implementazione esecutiva}.
+\end{itemize}
+Lo stesso codice Faust può essere compilato in diverse forme:
+\begin{itemize}
+    \item applicazioni standalone;
+    \item plugin audio (VST, AU);
+    \item moduli per ambienti come Pure Data, Max/MSP, SuperCollider;
+    \item codice C++.
+\end{itemize}
+
+\subsection{Faust come linguaggio funzionale}
+
+Faust è un linguaggio:
+\begin{itemize}
+    \item \textbf{funzionale}: non utilizza variabili mutabili né stati globali;
+    \item \textbf{dichiarativo}: descrive cosa fa il segnale, non come farlo;
+    \item \textbf{sincrono}: ogni operazione avviene campione per campione.
+\end{itemize}
+Il programma Faust descrive una funzione:
+\[
+y(t) = f(x(t))
+\]
+dove $f$ è una rete di operatori DSP.
+
+\paragraph{Assenza di controllo esplicito del flusso}
+In Faust non esistono:
+\begin{itemize}
+    \item cicli (\texttt{for}, \texttt{while});
+    \item assegnazioni imperative;
+    \item gestione manuale della memoria.
+\end{itemize}
+Il flusso del segnale è implicito nella struttura del programma.
+
+\subsection{Il concetto di \texttt{process}}
+
+Ogni programma Faust definisce una funzione speciale chiamata \texttt{process}\footnote{In modo analogo alla funzione \texttt{main} in \texttt{C/C++}, \texttt{process} identifica
+ciò che viene eseguito, ma a differenza di \texttt{main} non descrive un flusso di controllo,
+bensì una rete dichiarativa di trasformazioni del segnale.}, che
+rappresenta l’ingresso e l’uscita del sistema audio.
+Formalmente:
+\[
+\texttt{process} : \mathbb{R}^N \rightarrow \mathbb{R}^M
+\]
+dove:
+\begin{itemize}
+    \item $N$ è il numero di ingressi audio;
+    \item $M$ è il numero di uscite audio.
+\end{itemize}
+Il compilatore Faust si occupa automaticamente di:
+\begin{itemize}
+    \item gestione del buffering;
+    \item sincronizzazione temporale;
+    \item ottimizzazione del codice.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.89\textwidth]{Faust-simple-block-diagrams.jpg}
+    \caption{Semplici esempi di composizione di diagrammi a blocchi in Faust}
+    \label{fig:example_image}
+    
+\end{figure}
+\subsection{Elementi del linguaggio}
+
+\subsubsection{Funzioni}
+
+In FAUST tutto è espresso come \textbf{funzione} (o blocco DSP) che trasforma uno o più segnali in ingresso in uno o più segnali in uscita. Il linguaggio è puramente funzionale e non prevede effetti collaterali: ogni espressione descrive una trasformazione del segnale.
+
+\paragraph{Librerie Faust}
+FAUST mette a disposizione un ampio insieme di librerie standard che contengono funzioni DSP pronte all’uso. Le principali sono organizzate in moduli, tra cui:
+
+\begin{itemize}
+    \item \texttt{no} (\textit{noise}): generatori di rumore;
+    \item \texttt{os} (\textit{oscillator}): oscillatori e generatori di forme d’onda;
+    \item \texttt{fi} (\textit{filter}): filtri digitali;
+    \item \texttt{dm} (\textit{delay/memory}): linee di ritardo e sistemi con memoria;
+    \item \texttt{ma} (\textit{math}): funzioni matematiche di supporto;
+    \item \texttt{ef} (\textit{effects}): effetti audio di alto livello.
+\end{itemize}
+Le librerie vengono importate tramite direttive specifiche e permettono di costruire rapidamente sistemi complessi a partire da componenti predefiniti.
+
+\paragraph{Funzioni di processing}
+
+Le funzioni di processing descrivono il comportamento DSP vero e proprio. In FAUST, il programma principale è definito tramite la variabile:
+
+\begin{center}
+\texttt{process = ...;}
+\end{center}
+Essa rappresenta il blocco principale di elaborazione del segnale.
+Esempi tipici includono:
+
+\begin{itemize}
+    \item filtri;
+    \item oscillatori;
+    \item effetti (riverbero, delay, distorsione);
+    \item trasformazioni non lineari.
+\end{itemize}
+Le funzioni possono essere composte tra loro utilizzando gli operatori di connessione, formando reti DSP complesse.
+
+\paragraph{Funzioni di interfaccia}
+
+FAUST integra direttamente la definizione dell’interfaccia utente all’interno del codice DSP tramite elementi UI.
+
+Questi permettono di controllare i parametri del processo in tempo reale. I principali sono:
+
+\begin{itemize}
+    \item \texttt{hslider}, \texttt{vslider}: slider orizzontali e verticali;
+    \item \texttt{button}: pulsanti;
+    \item \texttt{checkbox}: interruttori;
+    \item \texttt{nentry}: inserimento numerico.
+\end{itemize}
+Esempio:
+
+\begin{center}
+\texttt{gain = hslider("gain", 0.5, 0, 1, 0.01);}
+\end{center}
+Queste funzioni non modificano direttamente il segnale, ma introducono parametri controllabili che vengono poi utilizzati nelle funzioni di processing.
+
+\subsubsection{Connessioni e operatori di composizione}
+
+Faust utilizza operatori specifici per descrivere la connessione tra blocchi DSP:
+
+\begin{itemize}
+    \item \textbf{input/output} (\texttt{\_}), ossia i \textbf{patchcords};
+    \item \textbf{connessione in serie} (\texttt{:});
+    \item \textbf{connessione in parallelo} (\texttt{,});
+    \item \textbf{fan-out} (\texttt{<:}) e \textbf{fan-in} (\texttt{>:}), ossia \textbf{split composition} e \textbf{merge composition};
+    \item \textbf{composizione ricorsiva} ($\sim$) per la definizione di sistemi con memoria.
+\end{itemize}
+Questi operatori permettono di costruire reti complesse a partire da blocchi semplici, in modo modulare e leggibile.
+
+\subsubsection{Closures}
+
+In FAUST è possibile definire espressioni locali e strutture più complesse utilizzando il costrutto:
+
+\begin{center}
+\texttt{with\{...\}}
+\end{center}
+Questo meccanismo permette di creare una sorta di \textbf{closure}, ovvero un blocco in cui vengono definite variabili locali utilizzabili all’interno di un’espressione.
+
+Caratteristiche principali:
+
+\begin{itemize}
+    \item consente di \textbf{incapsulare definizioni locali};
+    \item migliora la leggibilità del codice;
+    \item evita la duplicazione di espressioni complesse;
+    \item permette una struttura modulare e gerarchica.
+\end{itemize}
+Le closures sono particolarmente utili nella definizione di moduli DSP riutilizzabili e nella costruzione di patch complesse.
+\subsection{Faust e il tempo}
+In Faust il tempo è implicito:
+\begin{itemize}
+    \item ogni espressione è valutata a ogni campione;
+    \item la nozione di stato emerge tramite operatori di ritardo;
+    \item la memoria è descritta matematicamente, non gestita manualmente.
+\end{itemize}
+Questo approccio rende Faust particolarmente adatto alla descrizione di:
+\begin{itemize}
+    \item filtri;
+    \item oscillatori;
+    \item delay e riverberi;
+    \item sistemi dinamici.
+\end{itemize}
+
+\subsection{Faust come linguaggio di descrizione DSP}
+
+Faust può essere interpretato come:
+\begin{itemize}
+    \item un linguaggio di alto livello per il DSP;
+    \item una notazione formale per reti di elaborazione audio.
+\end{itemize}
+Il programmatore descrive il comportamento desiderato del segnale, mentre il
+compilatore genera automaticamente un’implementazione efficiente per la piattaforma
+di destinazione.
+
+\subsubsection*{“Scalabilità di un linguaggio”}
+Per \emph{scalabilità di un linguaggio} si intende la capacità di un linguaggio di
+programmazione di supportare sistemi di complessità crescente senza richiedere un
+cambio di paradigma, di strumenti o di stile di programmazione.
+
+Un linguaggio scalabile consente di:
+\begin{itemize}
+    \item descrivere programmi molto semplici (prototipi, esperimenti, esempi didattici);
+    \item estendere progressivamente tali programmi verso strutture più complesse
+          (sistemi modulari, reti articolate, applicazioni complete);
+    \item mantenere leggibilità, manutenibilità ed efficienza anche all’aumentare
+          della dimensione del progetto.
+\end{itemize}
+Nel contesto dell’elaborazione audio, la scalabilità implica inoltre la possibilità di:
+\begin{itemize}
+    \item riutilizzare componenti elementari (primitive, moduli DSP);
+    \item comporre strutture complesse a partire da blocchi semplici;
+    \item passare da un singolo processo di sintesi a sistemi audio articolati
+          (plug-in, applicazioni standalone, strumenti interattivi) senza riscrivere
+          il codice di base.
+\end{itemize}
+In questo senso, un linguaggio come Faust è scalabile perché permette di descrivere
+reti di trasformazioni del segnale di qualunque dimensione mantenendo un modello
+concettuale uniforme e indipendente dalla piattaforma di destinazione.
+
+
+\subsection{Architettura di un programma elementare}
+Il seguente programma Faust implementa un oscillatore sinusoidale con controllo di
+frequenza e ampiezza tramite interfaccia grafica.
+\lstinputlisting[language=Java]{untitled4.dsp}
+\paragraph{Metadati del programma}
+Le direttive \texttt{declare} forniscono informazioni descrittive sul programma:
+\begin{itemize}
+    \item \texttt{name}: nome del DSP;
+    \item \texttt{version}: versione del codice;
+    \item \texttt{author}: autore;
+    \item \texttt{license}: tipo di licenza;
+    \item \texttt{copyright}: informazioni sul copyright.
+\end{itemize}
+Questi metadati non influenzano il comportamento del DSP, ma vengono utilizzati dagli
+ambienti Faust per documentazione e gestione del codice.
+
+\paragraph{Importazione delle librerie}
+\[
+\texttt{import("stdfaust.lib");}
+\]
+Questa istruzione importa la libreria standard di Faust, che contiene funzioni e moduli
+predefiniti per la sintesi e l’elaborazione audio, tra cui oscillatori, filtri e funzioni
+di utilità.
+
+\paragraph{Controllo del volume}
+\[
+\texttt{vol = hslider("volume [unit:dB]", 0, -96, 0, 0.1) : ba.db2linear : si.smoo;}
+\]
+La primitiva\footnote{Per \emph{primitiva} si intende un costrutto elementare del linguaggio, fornito
+direttamente dal sistema o dalle librerie standard, che rappresenta un’operazione di base
+non ulteriormente scomponibile nel linguaggio stesso. Nel contesto di Faust, una primitiva
+può descrivere sia un’operazione di elaborazione del segnale (come un oscillatore o una
+funzione matematica), sia un elemento di interfaccia (come uno slider), e costituisce un
+blocco fondamentale per la costruzione di reti di trasformazioni più complesse.} \texttt{hslider} definisce un controllo grafico orizzontale associato a un
+valore numerico variabile nel tempo.  
+In questo caso:
+\begin{itemize}
+    \item il valore iniziale è \(0\,\mathrm{dB}\);
+    \item il range varia da \(-96\,\mathrm{dB}\) a \(0\,\mathrm{dB}\);
+    \item il passo di variazione è \(0.1\,\mathrm{dB}\).
+\end{itemize}
+Il valore prodotto dallo slider viene:
+\begin{enumerate}
+    \item convertito da decibel a valore lineare tramite \texttt{ba.db2linear};
+    \item reso più fluido nel tempo mediante \texttt{si.smoo}, per evitare discontinuità
+          e click audio.
+\end{enumerate}
+
+\paragraph{Controllo della frequenza}
+\[
+\texttt{freq = hslider("freq [unit:Hz]", 1000, 20, 24000, 1);}
+\]
+Questo slider controlla la frequenza dell’oscillatore:
+\begin{itemize}
+    \item valore iniziale: \(1000\,\mathrm{Hz}\);
+    \item intervallo: \(20\,\mathrm{Hz}\) -- \(24000\,\mathrm{Hz}\);
+    \item passo: \(1\,\mathrm{Hz}\).
+\end{itemize}
+
+\paragraph{Funzione \texttt{process}}
+\[
+\texttt{process = vgroup("Oscillator", os.osc(freq) * vol);}
+\]
+La funzione speciale \texttt{process} definisce la rete di trasformazioni del segnale del
+programma.  
+L’oscillatore sinusoidale \texttt{os.osc(freq)} genera un segnale periodico alla frequenza
+specificata da \texttt{freq}, che viene moltiplicato per il fattore di ampiezza
+\texttt{vol}.
+
+La primitiva \texttt{vgroup} organizza graficamente i controlli dell’interfaccia utente,
+raggruppandoli verticalmente sotto l’etichetta \texttt{"Oscillator"}.  
+\texttt{vgroup} non modifica il segnale audio, ma influisce esclusivamente sulla struttura
+e leggibilità dell’interfaccia.
+
+\paragraph{In sintesi}
+Il programma realizza un oscillatore sinusoidale controllabile in frequenza e ampiezza,
+mostrando il paradigma dichiarativo di Faust: il DSP è descritto come una rete funzionale
+di trasformazioni del segnale, mentre l’interfaccia utente viene definita in modo
+integrato e automatico.
+
+\vspace{2em}
+
+\section{Lezione 9 (02/02/2026) - Vocoder}
+
+\subsection{Introduzione}
+
+\subsubsection*{Contesto storico}
+Il \textbf{vocoder} (voice encoder) è un sistema sviluppato negli anni ’30 nell’ambito della trasmissione della voce (telefonia) con lo scopo di:
+
+\begin{itemize}
+    \item comprimere l’informazione vocale;
+    \item trasmettere solo i parametri rilevanti del segnale.
+\end{itemize}
+Successivamente è stato adottato in ambito musicale come strumento di trasformazione timbrica.
+
+\subsubsection*{Idea fondamentale}
+
+Il vocoder implementa un modello di tipo:
+
+\begin{center}
+\textbf{analisi $\rightarrow$ estrazione parametri $\rightarrow$ risintesi}
+\end{center}
+L’obiettivo è separare:
+
+\begin{itemize}
+    \item il contenuto spettrale (forma);
+    \item la sorgente sonora (eccitazione).
+\end{itemize}
+
+\subsubsection*{Interpretazione fisica}
+
+Il vocoder si basa sul modello della produzione vocale:
+
+\begin{itemize}
+    \item \textbf{sorgente}: corde vocali (glottide);
+    \item \textbf{filtro}: tratto vocale (bocca, lingua, labbra).
+\end{itemize}
+Il principio fondamentale è:
+
+\begin{quote}
+Le corde vocali vengono sostituite da un’altra sorgente, mentre si mantiene la configurazione del tratto vocale.
+\end{quote}
+
+\subsection{Struttura}
+
+Un vocoder utilizza due segnali:
+
+\begin{itemize}
+    \item \textbf{Modulator (modulante)}: segnale da analizzare (tipicamente la voce);
+    \item \textbf{Carrier (portante)}: segnale che verrà trasformato (sintetizzatore, rumore, ecc.).
+\end{itemize}
+
+\subsubsection*{Blocco di analisi}
+
+Il segnale modulante viene inviato a un banco di filtri passa-banda.
+Per ogni canale:
+
+\begin{itemize}
+    \item un filtro passa-banda;
+    \item un envelope follower.
+\end{itemize}
+L’uscita di ciascun canale è l’inviluppo di ampiezza nel tempo:
+
+\[
+e_i(t) = \text{Envelope}\{x_i(t)\}
+\]
+dove $x_i(t)$ è il segnale filtrato nella $i$-esima banda.
+
+\subsubsection*{Blocco di risintesi}
+
+La struttura è speculare a quella di analisi:
+
+\begin{itemize}
+    \item stesso banco di filtri;
+    \item stesso numero di canali.
+\end{itemize}
+Differenza fondamentale:
+
+\begin{itemize}
+    \item in ingresso c’è il \textbf{carrier}.
+\end{itemize}
+Ogni canale di sintesi è modulato dall’inviluppo proveniente dall’analisi:
+
+\[
+y_i(t) = e_i(t) \cdot c_i(t)
+\]
+dove $c_i(t)$ è il segnale carrier filtrato nella stessa banda.
+
+\subsubsection*{Segnale finale}
+
+Il segnale finale è la somma di tutti i canali:
+
+\[
+y(t) = \sum_{i=1}^{N} y_i(t)
+\]
+Il risultato percettivo combina:
+
+\begin{itemize}
+    \item il timbro (formanti) del modulator;
+    \item la sorgente del carrier.
+\end{itemize}
+
+\subsubsection*{Matrice di connessione}
+
+Nei vocoder avanzati è possibile introdurre una matrice di connessione tra i canali:
+
+\begin{itemize}
+    \item collegamenti arbitrari tra analisi e sintesi;
+    \item possibilità di manipolazioni spettrali non realistiche.
+\end{itemize}
+Questo permette effetti come:
+
+\begin{itemize}
+    \item scambio di bande;
+    \item deformazioni timbriche;
+    \item trasformazioni spettrali complesse.
+\end{itemize}
+
+\subsubsection*{Qualità del vocoder}
+
+La qualità dipende principalmente da:
+\begin{itemize}
+    \item numero di canali;
+    \item filtri.
+\end{itemize}
+\begin{comment}
+\paragraph{Numero di canali}
+\begin{itemize}
+    \item pochi canali $\rightarrow$ suono artificiale;
+    \item molti canali $\rightarrow$ maggiore intelligibilità.
+\end{itemize}
+
+\paragraph{Filtri}
+\begin{itemize}
+    \item elevata pendenza;
+    \item buona separazione tra bande.
+\end{itemize}
+
+Esempio storico:
+\begin{itemize}
+    \item vocoder di Friburgo (usato da Luigi Nono);
+    \item 48 canali;
+    \item pendenza $\sim 60$ dB/oct.
+\end{itemize}
+\end{comment}
+
+\subsubsection*{Considerazioni sui filtri}
+
+In ambito digitale si utilizzano filtri selettivi e stabili:
+
+\begin{itemize}
+    \item Butterworth: risposta liscia;
+    \item Čebyšëv: maggiore selettività ma ripple;
+    \item Ellittici: massima selettività, ripple in banda e stopband.
+\end{itemize}
+Trade-off fondamentale:
+\begin{center}
+\textbf{selettività vs distorsione}
+\end{center}
+
+\subsection{Il Vocoder di Friburgo}
+
+Il \textbf{Vocoder di Friburgo} rappresenta uno degli esempi più avanzati e significativi di vocoder sviluppati in ambito musicale contemporaneo. Esso è stato progettato e utilizzato presso lo \textit{Experimentalstudio des SWR} di Friburgo, centro di ricerca noto per lo sviluppo di tecnologie per la musica elettronica dal vivo, ed è strettamente associato alle opere di Luigi Nono.
+
+\subsubsection*{Contesto storico e tecnologico}
+
+Il sistema nasce negli anni ’80, in un periodo di transizione tra tecnologie analogiche e digitali. Il vocoder di Friburgo è infatti un sistema \textbf{ibrido analogico/digitale}, caratterizzato da:
+
+\begin{itemize}
+    \item \textbf{Elaborazione del segnale analogica}: il trattamento audio vero e proprio (filtri, modulazioni) avviene nel dominio analogico;
+    \item \textbf{Controllo digitale}: la configurazione dei parametri (routing, guadagni, automazioni) è gestita tramite sistemi digitali.
+\end{itemize}
+La realizzazione hardware è stata sviluppata con il contributo dell’azienda tedesca \textbf{Lawo}, specializzata in sistemi audio professionali.
+
+\subsubsection*{Caratteristiche tecniche}
+
+Una delle caratteristiche principali del vocoder di Friburgo è l’elevata risoluzione spettrale:
+
+\begin{itemize}
+    \item fino a \textbf{48 canali di analisi/sintesi};
+    \item filtri con pendenza elevata (circa \textbf{60 dB/oct});
+    \item distribuzione delle bande progettata per una buona separazione delle formanti.
+\end{itemize}
+Queste caratteristiche permettono:
+
+\begin{itemize}
+    \item maggiore intelligibilità della voce;
+    \item controllo fine del contenuto spettrale;
+    \item possibilità di manipolazioni timbriche complesse.
+\end{itemize}
+
+\subsubsection*{Architettura e flessibilità}
+
+A differenza dei vocoder tradizionali, il sistema di Friburgo introduce un elevato grado di flessibilità attraverso:
+
+\begin{itemize}
+    \item una \textbf{matrice di connessione} tra canali di analisi e sintesi;
+    \item la possibilità di routing non lineare tra bande;
+    \item integrazione con sistemi di spazializzazione e controllo in tempo reale.
+\end{itemize}
+Questo consente di superare il modello classico sorgente-filtro, permettendo trasformazioni spettrali non realistiche ma musicalmente rilevanti.
+
+\subsubsection*{Procedura di modellazione e ricostruzione}
+
+Per studiare e replicare il comportamento del vocoder di Friburgo, si adotta una procedura in più fasi:
+
+\begin{enumerate}
+    \item \textbf{Analisi delle risposte in frequenza}: si parte dalla misura delle risposte in frequenza dei filtri originali del banco analogico, al fine di caratterizzarne:
+    \begin{itemize}
+        \item frequenze centrali;
+        \item larghezze di banda;
+        \item pendenze;
+        \item eventuali ripple.
+    \end{itemize}
+    \item \textbf{Identificazione del tipo di filtro}: sulla base delle misure, si cerca di identificare il modello teorico più vicino, tenendo conto delle non idealità del sistema analogico;
+    \item \textbf{Simulazione offline (Octave/MATLAB)}: i filtri vengono modellati in ambiente numerico (Octave/MATLAB), operando in tempo differito. Questo consente di:
+    \begin{itemize}
+        \item validare il comportamento dei filtri;
+        \item confrontare risposta teorica e reale;
+        \item ottimizzare i parametri.
+    \end{itemize}
+    Le figure \ref{fig:vocoder_filterbankfreqresp}, \ref{fig:vocoder_filterbankmesh} e \ref{fig:vocoder_envfollowbanksurf} rappresentano rispettivamente la risposta in frequenza del banco di filtri, il segnale in uscita dal banco di filtri e il segnale in uscita dal banco di envelope follower.
+
+    Per facilitare la costruzione del banco di filtri, è stato sviluppato un programma in \textbf{Ruby} che genera automaticamente il codice Octave necessario, riducendo la complessità e gli errori nella definizione manuale dei filtri\footnote{Disponibile al seguente link: \href{https://gitlab.com/nicb/FVocoder}{https://gitlab.com/nicb/FVocoder}};
+    \item \textbf{Implementazione in tempo reale (FAUST)}: i filtri vengono implementati in \textbf{FAUST}.
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{filter_bank_freq_response.png}
+    \caption{Risposta in frequenza del banco di filtri (replica in \texttt{octave})}
+    \label{fig:vocoder_filterbankfreqresp}
+    
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{filter_bank_mesh.png}
+    \caption{Output del banco di filtri dato un segnale reale (replica in \texttt{octave})}
+    \label{fig:vocoder_filterbankmesh}
+    
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.98\textwidth]{envelope_follower_bank_surf.png}
+    \caption{Output del banco di envelope follower dato un segnale reale (replica in \texttt{octave})}
+    \label{fig:vocoder_envfollowbanksurf}
+    
+\end{figure}
+
+\subsubsection*{Aspetti critici}
+
+La ricostruzione digitale del vocoder pone alcune problematiche:
+
+\begin{itemize}
+    \item necessità di filtri molto selettivi (alta pendenza);
+    \item gestione della stabilità numerica;
+    \item presenza di ripple nei filtri più efficienti (es. ellittici);
+    \item differenze tra comportamento analogico e digitale.
+\end{itemize}
+In particolare, i filtri ellittici offrono elevata selettività ma introducono ondulazioni (ripple) sia in banda passante che in banda attenuata, influenzando il risultato timbrico.
+
+\subsubsection{Implementazione digitale dei canali e dei filtri}
+
+\textbf{Canale}:
+\lstinputlisting[language=Java]{filter_channel.dsp}
+
+\noindent
+\textbf{Banco di filtri}:
+\lstinputlisting[language=Java]{filter_bank.dsp}
+
+
+
+\subsection{Nota su waveshaping e funzioni di trasferimento}
+
+Il \textbf{waveshaping} (distorsione non lineare) è una tecnica di sintesi e trasformazione timbrica basata sull’applicazione di una \textbf{funzione non lineare} al segnale in ingresso. A differenza dei sistemi lineari (come i filtri), che modificano il contenuto spettrale senza generare nuove componenti di frequenza, il waveshaping introduce nuove armoniche, alterando il timbro del segnale.
+
+\subsubsection*{Funzione di trasferimento}
+
+Formalmente, il waveshaping può essere descritto come:
+
+\[
+y(t) = f(x(t))
+\]
+dove:
+\begin{itemize}
+    \item $x(t)$ è il segnale in ingresso;
+    \item $f(\cdot)$ è una funzione non lineare (funzione di trasferimento);
+    \item $y(t)$ è il segnale in uscita.
+\end{itemize}
+La funzione $f(x)$ definisce il modo in cui ciascun valore del segnale viene trasformato. Dal punto di vista grafico, essa rappresenta una curva che mappa l’ampiezza in ingresso in una nuova ampiezza in uscita.
+
+\subsubsection*{Linearità vs non linearità}
+
+Un sistema lineare soddisfa il principio di sovrapposizione e non introduce nuove frequenze. Al contrario, un sistema non lineare:
+
+\begin{itemize}
+    \item rompe la linearità;
+    \item genera armoniche aggiuntive;
+    \item può introdurre distorsione controllata.
+\end{itemize}
+Ad esempio, se in ingresso si ha una sinusoide:
+
+\[
+x(t) = \cos(\omega t)
+\]
+l’uscita dopo una trasformazione non lineare conterrà componenti a frequenze multiple di $\omega$, cioè armoniche.
+
+\subsubsection*{Interpretazione spettrale}
+
+Il waveshaping può essere interpretato come una tecnica di \textbf{sintesi armonica}:
+
+\begin{itemize}
+    \item la forma della funzione $f(x)$ determina lo spettro risultante;
+    \item funzioni simmetriche producono armoniche dispari;
+    \item funzioni asimmetriche producono anche armoniche pari.
+\end{itemize}
+In questo senso, la funzione di trasferimento agisce come un \textbf{modulatore spettrale} non lineare.
+
+\subsubsection*{Verso i polinomi di \v{C}eby\v{s}\"{e}v}
+
+Una delle problematiche principali del waveshaping è il controllo preciso delle armoniche generate. Non tutte le funzioni non lineari permettono una progettazione accurata dello spettro.
+
+I \textbf{polinomi di \v{C}eby\v{s}\"{e}v} risolvono questo problema, fornendo una classe di funzioni di trasferimento con proprietà matematiche che permettono di generare armoniche specifiche in modo controllato.
+Per questo motivo, essi costituiscono uno degli strumenti fondamentali per la progettazione di waveshaper in ambito DSP.
+
+\subsection{Nota sui polinomi di \v{C}eby\v{s}\"{e}v}
+
+I \textbf{polinomi di \v{C}eby\v{s}\"{e}v di primo tipo}, denotati matematicamente con $T_n(x)$, assumono un'importanza nel sound design e nella composizione algoritmica che non deriva dalla loro forma algebrica, ma da una loro specifica proprietà trigonometrica che li rende lo strumento perfetto per la \textbf{sintesi per waveshaping} e per la progettazione di filtri digitali.
+
+\subsubsection*{Il fondamento matematico per l'audio}
+
+I polinomi di primo tipo sono definiti tramite una relazione ricorsiva:
+$$T_0(x) = 1$$
+$$T_1(x) = x$$
+$$T_{n+1}(x) = 2xT_n(x) - T_{n-1}(x)$$
+Ciò che interessa nell'ambito dell'informatica musicale è la loro identità trigonometrica:
+$$T_n(\cos(\theta)) = \cos(n\theta)$$
+Traducendo questa formula in termini di sintesi del suono, il polinomio $T_n(x)$ può descrivere la curva di una funzione di trasferimento. Nel caso esemplificativo di un'onda sinusoidale pura processata mediante questa funzione di trasferimento, il segnale in uscita sarà una sinusoide la cui frequenza è moltiplicata per $n$. 
+
+\paragraph{In sintesi}
+Il polinomio di \v{C}eby\v{s}\"{e}v di ordine $n$ estrae o genera esattamente l'$n$-esima armonica a partire da una sinusoide fondamentale, a patto che l'ampiezza dell'onda in ingresso sia esattamente compresa tra -1 e +1.
+
+\subsubsection*{Composizione timbrica e Waveshaping}
+
+Le funzioni di \v{C}eby\v{s}\"{e}v permettono di avere un buon controllo sullo spettro armonico di un suono sintetico. Ad esempio, volendo modellare un timbro specifico che contenga solo la prima, la terza e la quinta parziale con ampiezze specifiche ($a_1, a_3, a_5$), è possibile costruire la funzione di trasferimento sommando i polinomi pesati:
+$$f(x) = a_1T_1(x) + a_3T_3(x) + a_5T_5(x)$$
+
+\paragraph{Il ruolo dell'Indice di Distorsione}
+La vera musicalità del waveshaping si ottiene dinamicamente. Moltiplicando l'onda sinusoidale in ingresso per un inviluppo di ampiezza (indice di distorsione), il timbro si evolve nel tempo. Quando l'ampiezza del segnale in ingresso si avvicina a 1, il waveshaper produce l'intero spettro armonico definito dalla funzione $f(x)$. Quando l'ampiezza decresce, la distorsione diminuisce, producendo un un minor numero di armoniche. Questo simula il comportamento degli strumenti acustici, che tendono ad avere uno spettro più brillante quando suonati con un'intensità maggiore.
+
+\subsubsection*{Applicazioni DSP}
+
+Oltre alla sintesi pura, questi polinomi danno il nome a una famiglia essenziale di \textbf{filtri IIR}. I filtri di \v{C}eby\v{s}\"{e}v sono progettati per minimizzare l'errore tra la curva ideale e quella reale di un filtro, offrendo un roll-off molto più ripido e aggressivo rispetto ai classici filtri Butterworth. 
+
+Si dividono in due categorie principali:
+\begin{itemize}
+    \item \textbf{Tipo I:} Hanno un taglio molto netto ma introducono del ripple nella banda passante. Sono utili in contesti DSP dove è vitale separare drasticamente due bande di frequenza adiacenti e si è disposti ad accettare una leggera colorazione del suono prima della frequenza di taglio.
+    \item \textbf{Tipo II (Inversi):} Sono completamente piatti nella banda passante, ma introducono ripple nella banda attenuata (stopband). Risultano utili quando l'integrità del segnale utile è una priorità assoluta, permettendo al contempo un'attenuazione rapida subito dopo la frequenza di taglio.
+\end{itemize}
+
+
+\vspace{2em}
+
+\section{Lezione 10 (09/02/2026) - Filtri parametrici in FAUST}
+\subsection{Banco di filtri parametrici disposti in serie}
+\label{subsec:fi.ser}
+\lstinputlisting[language=Java,linerange={1-43}]{4bandeq.dsp}
+
+\subsection{Banco di filtri parametrici disposti in parallelo}
+\label{subsec:fi.par}
+\lstinputlisting[language=Java,linerange={1-24}]{filtropar_appunti_TODO.dsp}
+
+\subsection*{\texttt{(fi.)peak\_eq}}
+\texttt{(fi.)peak\_eq}, utilizzato nella costruzione degli equalizzatori parametrici in \ref{subsec:fi.ser} e \ref{subsec:fi.par}, è un \textit{peaking equalizer}. La funzione accetta come argomenti:
+\begin{itemize}
+    \item \textbf{\texttt{Lfx}}: livello (espresso in dB), dove $\texttt{Lfx}>0$ determina un incremento di energia intorno alla frequenza di picco e $\texttt{Lfx}<0$ determina un decremento di energia intorno alla frequenza di picco;
+    \item \textbf{\texttt{fx}}: frequenza di picco (espressa in Hz);
+    \item \textbf{\texttt{B}}: campanatura, ossia la larghezza di banda (espressa in Hz).
+\end{itemize}
+
+\subsection{FAUST: funzionalità aggiuntive}
+
+\subsubsection*{Generazione automatica di diagrammi a blocchi}
+
+Il compilatore FAUST è in grado di produrre rappresentazioni grafiche del flusso del segnale sotto forma di diagrammi a blocchi. Questi diagrammi permettono di visualizzare in modo intuitivo la struttura del DSP, evidenziando connessioni, operazioni e moduli utilizzati, risultando molto utili sia in fase di progettazione sia per scopi didattici.
+
+\subsubsection*{Export multi-piattaforma}
+
+Uno dei punti di forza di FAUST è la possibilità di esportare lo stesso codice DSP verso diversi linguaggi e piattaforme (\texttt{C++}, \texttt{WebAudio}, \texttt{JUCE}, \texttt{LLVM}, ecc.). Questo consente di sviluppare un algoritmo una sola volta e riutilizzarlo in contesti differenti, come plugin audio, applicazioni standalone o ambienti web.
+
+\subsubsection*{Interfacce grafiche automatiche (UI)}
+
+FAUST permette di definire controlli (slider, bottoni, knob) direttamente nel codice. A partire da queste definizioni, il sistema genera automaticamente un’interfaccia grafica, rendendo immediata l’interazione con i parametri del DSP senza la necessità di programmare manualmente una GUI.
+
+\subsubsection*{Esecuzione in tempo reale nel Web IDE}
+
+L’ambiente FAUST IDE Web consente di compilare ed eseguire codice DSP direttamente nel browser, con possibilità di ascolto in tempo reale. Questo rende estremamente rapido il ciclo di sviluppo, permettendo di modificare parametri, testare algoritmi e osservare i risultati senza configurazioni locali complesse.
+
+\subsubsection*{Visualizzazione del segnale}
+
+All’interno del Web IDE è possibile visualizzare il segnale audio in diverse forme (oscilloscopio, spettro, ecc.). Questi strumenti aiutano a comprendere il comportamento del DSP e a verificare l’effetto dei filtri o delle trasformazioni applicate.
+
+\subsubsection*{Integrazione con librerie DSP}
+
+FAUST dispone di un ampio insieme di librerie standard che implementano moduli DSP comuni (filtri, oscillatori, effetti, ecc.). Queste librerie permettono di costruire rapidamente sistemi complessi riutilizzando componenti già ottimizzati e testati.
+
+\subsubsection*{Export documentazione \LaTeX}
+
+FAUST offre la possibilità di generare automaticamente documentazione in formato \LaTeX\ a partire dal codice sorgente DSP. Questa funzionalità consente di ottenere una descrizione strutturata del programma, comprensiva di equazioni, diagrammi a blocchi e commenti, facilitando l’integrazione del codice all’interno di documenti accademici o tecnici.
+
+\vspace{2em}
+
+\section{Lezione 11 (16/02/2026) - Fractional delay lines (FDL)} 
+
+\subsection{Contesto e necessità}
+
+Nel processamento digitale del segnale, una linea di ritardo consente di ritardare un segnale di un numero intero di campioni:
+
+\[
+y[n] = x[n - D]
+\]
+dove $D \in \mathbb{Z}$.
+
+Tuttavia, in molte applicazioni audio è necessario un ritardo \textbf{non intero}, cioè frazionario:
+
+\begin{itemize}
+    \item modulazioni (flanger, chorus);
+    \item harmonizer;
+    \item sintesi fisica (physical modeling);
+    \item allineamento temporale preciso;
+    \item effetti di spazializzazione.
+\end{itemize}
+In questi casi, un ritardo discreto intero non è sufficiente, poiché introduce errori percettibili. Da qui nasce la necessità delle \textbf{linee di ritardo frazionarie}.
+
+\subsection{Definizione}
+
+Una \textbf{fractional delay line} è un sistema che realizza un ritardo non intero:
+
+\[
+y[n] = x[n - (D + \delta)]
+\]
+dove:
+\begin{itemize}
+    \item $D$ è la parte intera del ritardo;
+    \item $\delta \in [0,1)$ è la parte frazionaria\footnote{Nel programma mostrato in \ref{subsec:spatializer8ch} è indicata con $\mu$.}.
+\end{itemize}
+Poiché il segnale è campionato, il valore $x[n - (D + \delta)]$ non è direttamente disponibile. È quindi necessario stimarlo tramite \textbf{interpolazione} tra campioni vicini.
+
+\subsection{Implementazione pratica}
+
+Una implementazione pratica di una FDL prevede:
+
+\begin{itemize}
+    \item una \textbf{linea di ritardo} (buffer circolare);
+    \item accesso a campioni discreti $x[n-D]$, $x[n-D-1]$, ecc.;
+    \item un \textbf{modulo di interpolazione} per stimare il valore frazionario.
+\end{itemize}
+Il ritardo totale viene quindi espresso come:
+
+\[
+D + \delta = \lfloor d \rfloor + (d - \lfloor d \rfloor)
+\]
+con $d$ parametro continuo controllabile (ad esempio via slider).
+
+\subsubsection*{Esempio: implementazione di una FDL con interpolazione lineare}
+\lstinputlisting[language=Java]{nicb_simple_fractional_delay_line.dsp}
+
+
+\subsection{Approfondimento sulle interpolazioni}
+
+L’accuratezza di una fractional delay line dipende dal metodo di interpolazione utilizzato. Esiste un compromesso tra:
+
+\begin{itemize}
+    \item costo computazionale;
+    \item accuratezza spettrale;
+    \item stabilità.
+\end{itemize}
+
+\subsubsection{Interpolazione lineare nelle FDL}
+
+È il metodo più semplice:
+
+\[
+y[n] = (1 - \delta)x[n-D] + \delta x[n-D-1]
+\]
+Caratteristiche:
+
+\begin{itemize}
+    \item molto efficiente;
+    \item introduce attenuazione alle alte frequenze;
+    \item risposta in frequenza non ideale.
+\end{itemize}
+È spesso sufficiente per effetti come chorus o flanger. Per applicazioni più complesse (harmonizer, spazializzatori) è preferibile ricorrere ad altro.
+
+\subsubsection{Interpolazione di Lagrange}
+
+L’interpolazione di Lagrange utilizza più campioni per costruire un polinomio che approssima il segnale.
+
+\noindent
+Forma generale:
+
+\[
+y[n] = \sum_{k=0}^{N} x[n-D-k] \cdot l_k(\delta)
+\]
+dove $l_k(\delta)$ sono i polinomi di Lagrange.
+
+\noindent
+Caratteristiche:
+
+\begin{itemize}
+    \item migliore accuratezza rispetto alla lineare;
+    \item risposta in frequenza più piatta;
+    \item costo computazionale maggiore.
+\end{itemize}
+
+\subsubsection{Interpolazione di Hermite}
+
+L’interpolazione di Hermite utilizza non solo i valori dei campioni, ma anche informazioni sulla loro derivata (stimata).
+
+\noindent
+Caratteristiche:
+
+\begin{itemize}
+    \item maggiore qualità rispetto alla lineare;
+    \item buona continuità della derivata;
+    \item molto usata in audio real-time.
+\end{itemize}
+È particolarmente adatta per:
+
+\begin{itemize}
+    \item modulazioni veloci;
+    \item sintesi fisica;
+    \item sistemi sensibili a discontinuità.
+\end{itemize}
+
+\subsubsection{Nota sull'$N$-esimo ordine delle interpolazioni}
+
+A prima vista, può sembrare inutile interpolare tra più di due punti, dato che il ritardo frazionario $\delta$ è definito tra due campioni.
+
+In realtà, l’obiettivo dell’interpolazione non è semplicemente stimare un punto intermedio, ma:
+
+\begin{center}
+\textbf{approssimare il comportamento continuo del segnale nel dominio discreto}
+\end{center}
+Utilizzando più campioni:
+
+\begin{itemize}
+    \item si ottiene una migliore approssimazione locale della forma d’onda;
+    \item si riducono gli errori in frequenza (meno distorsione);
+    \item si migliora la risposta in fase.
+\end{itemize}
+In altre parole, l’ordine dell’interpolazione controlla quanto bene il sistema approssima un \textbf{ritardo ideale continuo}.
+Un’interpolazione di ordine maggiore:
+
+\begin{itemize}
+    \item migliora la qualità del segnale;
+    \item riduce artefatti (aliasing, attenuazioni indesiderate);
+    \item aumenta il costo computazionale.
+\end{itemize}
+La scelta dell’ordine dipende quindi dal contesto applicativo e dal compromesso tra qualità e complessità.
+
+\subsection{Riepilogo e ulteriori applicazioni pratiche}
+
+Riepilogando: le FDL rappresentano un'estensione fondamentale del concetto di ritardo discreto. Mentre una linea di ritardo standard può ritardare un segnale solo di un numero intero di campioni ($n$), una FDL permette di ottenere un ritardo $d = n + f$, dove $f$ è una frazione di campione ($0 < f < 1$). 
+
+Poiché il sistema digitale non possiede valori "tra i campioni", l'implementazione delle FDL richiede tecniche di interpolazione per stimare il valore del segnale nel punto temporale desiderato:
+
+\begin{itemize}
+    \item \textbf{Interpolazione Lineare:} La più semplice computazionalmente. Calcola una media pesata tra due campioni adiacenti. Sebbene efficiente, introduce un'attenuazione delle alte frequenze (filtro passa-basso).
+    \item \textbf{Interpolazione All-pass:} Utilizza un filtro all-pass per spostare la fase del segnale. Ha il vantaggio di mantenere costante l'ampiezza di tutte le frequenze, ma introduce distorsioni nella risposta in fase (ritardo di gruppo non costante).
+    \item \textbf{Interpolazione di Lagrange / Sinc:} Metodi più complessi (FIR ad alta densità) che offrono una ricostruzione del segnale quasi perfetta, essenziali per applicazioni di alta fedeltà.
+\end{itemize}
+
+\subsubsection*{Applicazione nella sintesi a modelli fisici}
+Nella sintesi tramite \textit{Digital Waveguides}, il ritardo della linea determina la lunghezza della corda o della colonna d'aria virtuale, e quindi la frequenza fondamentale dello strumento. 
+Senza l'uso di linee di ritardo frazionarie, l'accordatura dello strumento sarebbe limitata ai valori discreti permessi dalla frequenza di campionamento, rendendo impossibile ottenere scale temperate precise o effetti di vibrato e portamento fluidi. Le FDL permettono di "accordare" la guida d'onda con precisione centesimale.
+
+\subsubsection*{Applicazione nella sintesi per scorrimento (pitch shifting)}
+Nella sintesi per scorrimento o nei motori di campionamento, il pitch shifting si ottiene variando la velocità di lettura di un buffer. Questo processo equivale a una linea di ritardo il cui tempo di ritardo cambia continuamente. 
+L'uso di linee frazionarie è qui indispensabile per evitare il rumore di quantizzazione temporale: senza interpolazione, il passaggio tra un campione e l'altro durante il cambio di velocità causerebbe dei "click" o artefatti metallici (aliasing). Le FDL garantiscono una transizione fluida, preservando la qualità timbrica del materiale originale durante la trasposizione.
+
+\subsection{Approccio FIR e applicazioni avanzate: il caso del beamforming}
+
+Un'importante applicazione delle \textbf{fractional delay lines} si trova nel \textbf{beamforming} per array di microfoni. In questo contesto, più microfoni acquisiscono lo stesso fronte d’onda con ritardi diversi, dovuti alla geometria della disposizione e alla direzione di arrivo del suono.
+
+\subsubsection*{Allineamento del fronte d'onda}
+
+Consideriamo due microfoni separati nello spazio. Se un’onda piana incide con un certo angolo, essa raggiunge un microfono prima dell’altro (caso rappresentato in figura \ref{fig:micDelay}). Per allineare i segnali (``steering'' del fascio), è necessario introdurre un ritardo su uno dei due segnali (figura \ref{fig:micDelay2}).
+Tale ritardo è dato da:
+
+\[
+\tau = \frac{\Delta d}{c}
+\]
+dove $\Delta d$ è la differenza di percorso e $c$ la velocità del suono.
+
+\noindent
+Nel dominio discreto:
+
+\[
+D = \tau \cdot f_s
+\]
+con $f_s$ frequenza di campionamento. In generale, $D$ non è intero, ma assume valori del tipo:
+
+\[
+D = N + \delta
+\]
+rendendo necessaria una \textbf{fractional delay line}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.94\textwidth]{micDelay.png}
+    \caption{Caso di un'onda piana incidente con un angolo di \ang{45} che raggiunge due microfoni distanziati di \qty{0.25}{\metre}}
+    \label{fig:micDelay}
+    
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.72\textwidth]{micDelay2.png}
+    \caption{È necessario introdurre un ritardo con una parte frazionaria}
+    \label{fig:micDelay2}
+    
+\end{figure}
+
+
+\paragraph{Osservazione}
+Questo problema è strutturalmente identico a quello incontrato in:
+
+\begin{itemize}
+    \item spazializzazione;
+    \item sintesi fisica;
+    \item pitch shifting.
+\end{itemize}
+
+\subsubsection*{Interpretazione come ricostruzione del segnale}
+
+Un modo più rigoroso di interpretare le FDL è attraverso il \textbf{teorema di Nyquist-Shannon}.
+
+Se il segnale è limitato in banda, esso può essere ricostruito esattamente tramite:
+
+\[
+x(t) = \sum_{n=-\infty}^{\infty} x[n] \cdot \mathrm{sinc}(t - n)
+\]
+Un ritardo frazionario corrisponde quindi a valutare questa funzione in un punto non intero:
+
+\[
+x(n - \delta)
+\]
+ovvero a \textbf{ricampionare} il segnale.
+
+\subsubsection*{Implementazione tramite filtri FIR}
+
+Questa interpretazione porta a una realizzazione pratica basata su filtri FIR:
+
+\begin{itemize}
+    \item si utilizza una \textbf{sinc traslata} di $\delta$;
+    \item si campiona la sinc per ottenere i coefficienti;
+    \item si applica una finestra per ottenere un filtro finito.
+\end{itemize}
+La formula dei coefficienti è:
+
+\[
+h[k] = \mathrm{sinc}(k - \delta) \cdot w[k]
+\]
+dove $w[k]$ è una funzione finestra (Hamming, Blackman, ecc.).
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{sincplot.pdf}
+        \caption{$f(x)=\mathrm{sinc}(\pi x)=\frac{\sin(\pi x)}{\pi x}$}
+        \label{fig:sinc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{micDelay3.png}
+        \caption{Shift frazionario: traslazione temporale sub-sample}
+        \label{fig:micDelay3}
+    \end{subfigure}
+    
+    \caption{Funzione sinc e traslazione frazionaria nel dominio discreto}
+    \label{fig:sinc_delay}
+\end{figure}
+
+\paragraph{Troncamento e windowing}
+
+Poiché la sinc è infinita:
+
+\begin{itemize}
+    \item si tronca a un numero finito di tap;
+    \item si applica una finestra per ridurre gli effetti di Gibbs;
+    \item si ottiene un filtro FIR approssimante il ritardo ideale.
+\end{itemize}
+
+\subsubsection*{Caratteristiche del metodo FIR}
+
+\begin{itemize}
+    \item ottima accuratezza (approssima il ritardo ideale);
+    \item risposta in ampiezza molto fedele;
+    \item costo computazionale elevato;
+    \item latenza pari a circa metà della lunghezza del filtro.
+\end{itemize}
+Il ritardo totale introdotto è infatti:
+
+\[
+D_{\text{tot}} = \delta + \frac{N-1}{2}
+\]
+dove $N$ è il numero di tap del filtro.
+
+\subsubsection*{Confronto con altri metodi}
+
+\begin{itemize}
+    \item \textbf{Interpolazione lineare}: veloce ma imprecisa (attenuazione in alta frequenza);
+    \item \textbf{Lagrange}: buon compromesso;
+    \item \textbf{All-pass}: ampiezza perfetta ma fase distorta;
+    \item \textbf{FIR sinc}: migliore approssimazione del ritardo ideale.
+\end{itemize}
+
+\subsubsection*{Considerazioni finali}
+
+Le FDL possono quindi essere viste in due modi equivalenti:
+
+\begin{itemize}
+    \item come \textbf{interpolazione locale} tra campioni;
+    \item come \textbf{ricostruzione e ricampionamento} del segnale continuo.
+\end{itemize}
+Il secondo punto di vista è fondamentale per comprendere:
+
+\begin{itemize}
+    \item perché metodi ad ordine elevato funzionano meglio;
+    \item il legame con i filtri FIR;
+    \item le applicazioni avanzate come il beamforming e la spazializzazione.
+\end{itemize}
+
+\vspace{2em}
+
+\section{Lezione 12 (09/03/2026) - Introduzione alla spazializzazione}
+
+\subsection{Fondamenti teorici}
+
+La spazializzazione del suono consiste nella simulazione (o ricostruzione) dei meccanismi percettivi che consentono all’essere umano di localizzare una sorgente nello spazio tridimensionale.
+
+I principali indizi binaurali coinvolti sono:
+
+\begin{itemize}
+    \item \textbf{ITD (Interaural Time Difference)}: differenza di tempo di arrivo del suono tra le due orecchie;
+    \item \textbf{ILD (Interaural Level Difference)}: differenza di livello tra i due canali;
+    \item \textbf{HRTF (Head-Related Transfer Function)}: funzione di trasferimento che descrive la filtrazione operata da testa, torso e orecchio esterno.
+\end{itemize}
+
+\paragraph{Costanti fisiche}
+
+Una simulazione coerente richiede la definizione di alcune grandezze fondamentali:
+
+\begin{itemize}
+    \item velocità del suono: $c \approx 343\ \text{m/s}$ (in aria a temperatura ambiente);
+    \item frequenza di campionamento;
+    \item scala metrica dello spazio simulato.
+\end{itemize}
+
+\paragraph{Elementi di fisiologia}
+
+La percezione spaziale è fortemente influenzata da fattori anatomici:
+
+\begin{itemize}
+    \item distanza interaurale (circa 18--20 cm);
+    \item morfologia del padiglione auricolare;
+    \item presenza di testa e torso (shadowing e diffrazione).
+\end{itemize}
+
+\paragraph{Acustica degli ambienti}
+
+In un ambiente chiuso, il segnale percepito è la somma di più contributi:
+
+\begin{itemize}
+    \item suono diretto;
+    \item riflessioni precoci (\textit{Early Reflections});
+    \item campo riverberante diffuso (\textit{Late Reverberation}).
+\end{itemize}
+Nei modelli più semplici, è possibile assumere condizioni ideali (ad esempio coefficienti di assorbimento nulli, $\alpha = 0$), trascurando effetti come la frequenza critica o la dipendenza in frequenza dei materiali. Si tratta tuttavia di una semplificazione non fisicamente realistica, ma utile a fini didattici o compositivi.
+
+\subsection{Elementi di geometria}
+
+La simulazione spaziale richiede un modello geometrico esplicito dello spazio.
+
+\paragraph{Coordinate}
+
+Le posizioni possono essere espresse in:
+
+\begin{itemize}
+    \item coordinate cartesiane $(x, y, z)$;
+    \item coordinate polari/sferiche $(\rho, \theta, \phi)$.
+\end{itemize}
+Le due rappresentazioni sono equivalenti e convertibili tramite relazioni trigonometriche standard.
+
+\paragraph{Distanza euclidea}
+
+La distanza tra una sorgente e un punto di ascolto è:
+
+\[
+d = \sqrt{(x_s - x_l)^2 + (y_s - y_l)^2 + (z_s - z_l)^2}
+\]
+Questa grandezza determina direttamente:
+
+\begin{itemize}
+    \item il tempo di propagazione (ritardo);
+    \item l’attenuazione geometrica.
+\end{itemize}
+
+\paragraph{Metodo delle immagini}
+
+Le riflessioni possono essere modellate tramite il \textbf{metodo delle immagini}:
+
+\begin{itemize}
+    \item ogni riflessione è rappresentata da una sorgente virtuale;
+    \item la sorgente viene riflessa rispetto alle superfici;
+    \item il percorso riflesso equivale a un percorso diretto da tale sorgente virtuale.
+\end{itemize}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.84\textwidth]{Virtualimage.png}
+    \caption{Metodo delle immagini: la distanza tra sorgente e punto di riflessione è equivalente alla distanza tra sorgente virtuale e punto di ascolto}
+    \label{fig:virt}
+\end{figure}
+
+\paragraph{Stanza virtuale}
+
+Il modello considera una stanza definita da:
+
+\begin{itemize}
+    \item dimensioni finite,
+    \item superfici riflettenti,
+    \item coefficienti di assorbimento,
+\end{itemize}
+e rimanendo nell'ambito di configurazioni geometriche fisicamente plausibili, evitando di considerare, ad esempio, sorgenti esterne alla stanza o posizioni incompatibili con la propagazione causale del suono.
+
+\subsection{Simulazione del suono diretto}
+
+Il suono diretto costituisce il contributo principale alla localizzazione.
+
+\paragraph{Ritardo}
+
+Il tempo di propagazione è:
+
+\[
+\tau = \frac{d}{c}
+\]
+e, nel dominio discreto, richiede l’uso di \textbf{fractional delay lines} per rappresentare ritardi non interi.
+
+\paragraph{Attenuazione}
+
+L’attenuazione geometrica in campo libero segue:
+
+\begin{itemize}
+    \item ampiezza $\propto \frac{1}{d}$;
+    \item intensità $\propto \frac{1}{d^2}$.
+\end{itemize}
+In implementazioni numeriche si utilizza spesso:
+
+\[
+g(d) = \frac{1}{d + \epsilon}
+\]
+per evitare singolarità per $d \rightarrow 0$.
+
+\paragraph{Distribuzione sui diffusori}
+
+Nel caso di sistemi multicanale, il contributo della sorgente viene calcolato indipendentemente per ciascun diffusore:
+
+\begin{itemize}
+    \item distanza specifica sorgente--diffusore;
+    \item ritardo associato;
+    \item attenuazione geometrica.
+\end{itemize}
+In questo modello, la spazializzazione emerge quindi direttamente dalla geometria del sistema, senza ricorrere esplicitamente a tecniche di panning (come VBAP), che costituiscono approcci distinti.
+
+\subsection{Simulazione delle riflessioni del primo ordine}
+
+Le riflessioni del primo ordine derivano dalle immagini della sorgente rispetto alle superfici della stanza.
+
+\paragraph{Calcolo}
+
+Per ogni sorgente virtuale:
+
+\begin{itemize}
+    \item si calcola la distanza dal punto di ascolto;
+    \item si determina il ritardo;
+    \item si applica un fattore di attenuazione.
+\end{itemize}
+
+\paragraph{Assorbimento}
+
+Ogni riflessione introduce una perdita di energia:
+
+\[
+g(d) = \frac{k}{d}
+\]
+dove $k \in [0,1]$ rappresenta il coefficiente di riflessione della superficie.
+
+\paragraph{Direzionalità}
+
+Le riflessioni reali non sono isotrope:
+
+\begin{itemize}
+    \item dipendono dall’angolo di incidenza;
+    \item possono introdurre filtraggio spettrale;
+    \item contribuiscono alla percezione della distanza e della dimensione dell’ambiente.
+\end{itemize}
+
+\subsection{Considerazioni sulle riflessioni di ordine superiore}
+
+Le riflessioni di ordine superiore si ottengono iterando il metodo delle immagini:
+
+\begin{itemize}
+    \item immagini di immagini;
+    \item crescita combinatoria del numero di sorgenti virtuali.
+\end{itemize}
+
+\paragraph{Costo computazionale}
+
+Il numero di contributi cresce rapidamente, rendendo impraticabile una simulazione esplicita per ordini elevati.
+
+\paragraph{Modelli approssimati}
+
+Per il campo riverberante si utilizzano modelli efficienti, ad esempio:
+
+\begin{itemize}
+    \item \textbf{Reti di filtri all-pass};
+    \item \textbf{FDN (Feedback Delay Networks)};
+    \item modelli statistici del riverbero.
+\end{itemize}
+Questi approcci permettono di simulare un campo diffuso senza enumerare esplicitamente tutte le riflessioni.
+
+\subsection{Fisiologia e psicoacustica dell’apparato uditivo nella spazializzazione}
+
+La localizzazione spaziale del suono è il risultato di un processo complesso che coinvolge non solo gli indizi binaurali (ITD, ILD), ma anche la filtrazione acustica operata dall’intero sistema uditivo: orecchio esterno, medio e interno, nonché l’elaborazione neurale centrale. La modellazione di tali fenomeni è alla base delle tecniche di spazializzazione, in particolare nei sistemi binaurali per ascolto in cuffia.
+
+\paragraph{Orecchio esterno}
+
+L’orecchio esterno è costituito principalmente da padiglione auricolare (\textit{pinna}) e condotto uditivo (\textit{ear canal}), e svolge un ruolo cruciale nella codifica direzionale.
+
+\begin{itemize}
+    \item \textbf{Padiglione auricolare}: introduce una filtrazione direzione-dipendente, caratterizzata da:
+    \begin{itemize}
+        \item riflessioni e diffrazioni multiple;
+        \item presenza di picchi e notch spettrali (tipicamente tra 4 e 12 kHz);
+        \item comportamento assimilabile a un filtro passa-basso per componenti fuori asse e a un sistema risonante complesso per componenti frontali.
+    \end{itemize}
+    Queste modifiche spettrali sono fondamentali per la percezione dell’elevazione e per la risoluzione dell’ambiguità front/back.
+
+    \item \textbf{Condotto uditivo}: può essere approssimato come un risonatore a quarto d’onda:
+    \[
+    f_0 \approx \frac{c}{4L}
+    \]
+    dove $L \approx 2.5\ \text{cm}$, da cui una risonanza principale intorno a $\sim 3$ kHz. Questa risonanza amplifica le frequenze rilevanti per il parlato (2-4 kHz) e introduce effetti assimilabili a un filtro a pettine dovuti alle riflessioni interne.
+\end{itemize}
+
+\paragraph{Orecchio medio}
+
+L’orecchio medio (membrana timpanica e catena degli ossicini) realizza un adattamento di impedenza tra aria e fluido cocleare.
+
+\begin{itemize}
+    \item amplificazione meccanica (circa 20--30 dB nella banda del parlato);
+    \item comportamento in frequenza non uniforme, con attenuazione alle basse frequenze;
+    \item funzione assimilabile a un filtro passa-banda centrato nella regione di massima sensibilità uditiva (1-4 kHz).
+\end{itemize}
+Dal punto di vista della modellazione, questo stadio contribuisce alla risposta complessiva dell’HRTF e può essere inglobato in modelli globali.
+
+\paragraph{Orecchio interno}
+
+La coclea realizza una decomposizione in frequenza del segnale attraverso la membrana basilare:
+
+\begin{itemize}
+    \item organizzazione tonotopica (alte frequenze alla base, basse frequenze all’apice);
+    \item risposta in frequenza altamente selettiva (filtri a banda stretta);
+    \item comportamento non lineare (compressione dinamica).
+\end{itemize}
+Questa analisi spettrale è alla base della percezione di pitch, timbro e componenti spaziali indirette.
+
+\paragraph{Indizi spettrali e HRTF}
+
+Le \textbf{Head-Related Transfer Functions (HRTF)} descrivono la risposta complessiva del sistema testa-torso-orecchio:
+
+\begin{itemize}
+    \item dipendenza da azimuth ed elevazione;
+    \item forte variabilità inter-individuale;
+    \item presenza di notch direzione-dipendenti (cue per l’elevazione);
+    \item combinazione di ITD, ILD e filtraggio spettrale.
+\end{itemize}
+Dal punto di vista matematico, la spazializzazione binaurale può essere espressa come:
+
+\[
+y_{L,R}(t) = x(t) * h_{L,R}(t, \theta, \phi)
+\]
+dove $h_{L,R}$ sono le HRTF per orecchio sinistro e destro.
+
+\paragraph{Psicoacustica della localizzazione}
+
+Il sistema uditivo utilizza diversi meccanismi per la localizzazione:
+
+\begin{itemize}
+    \item \textbf{ITD}: dominante alle basse frequenze ($< 1.5$ kHz);
+    \item \textbf{ILD}: dominante alle alte frequenze ($> 1.5$ kHz);
+    \item \textbf{cue spettrali}: fondamentali per elevazione e front/back;
+    \item \textbf{effetto precedenza (Haas)}: privilegia il suono diretto rispetto alle riflessioni.
+\end{itemize}
+
+\paragraph{Implicazioni per la spazializzazione binaurale}
+
+Nei sistemi di rendering binaurale (es. cuffie), l’orecchio (esterno) deve essere implicitamente simulato:
+
+\begin{itemize}
+    \item utilizzo di HRTF per ricreare i cue direzionali;
+    \item necessità di personalizzazione per alta accuratezza;
+    \item possibile utilizzo di HRTF generiche (con perdita di precisione);
+    \item integrazione con tracciamento della testa (\textit{head tracking}) per risolvere ambiguità spaziali.
+\end{itemize}
+
+\paragraph{Considerazioni modellistiche}
+
+Dal punto di vista computazionale:
+
+\begin{itemize}
+    \item il padiglione può essere modellato tramite filtri direzione-dipendenti (FIR/IIR);
+    \item il condotto uditivo come risonatore a banda stretta;
+    \item l’intero sistema tramite convoluzione con HRTF misurate;
+    \item semplificazioni sono spesso necessarie per applicazioni real-time.
+\end{itemize}
+
+\paragraph{Osservazione finale}
+
+La spazializzazione efficace non richiede necessariamente una simulazione fisiologica completa, ma una riproduzione accurata dei \textit{cue percettivamente rilevanti}. La comprensione dei meccanismi fisiologici permette quindi di progettare modelli computazionali efficienti, bilanciando realismo e complessità.
+
+Inoltre, è bene precisare che i contributi ambientali giocano un ruolo fondamentale nel risolvere le ambiguità percettive, e che l'elaborazione delle diverse riflessioni in rapporto al suono diretto da parte dell'orecchio nella sua interezza costituisce il fondamento della corretta localizzazione di una sorgente all'interno di spazi chiusi.
+
+\subsection{Implementazione pratica in FAUST}
+
+Una possibile implementazione prevede:
+
+\begin{itemize}
+    \item calcolo geometrico delle distanze;
+    \item conversione distanza $\rightarrow$ ritardo (FDL);
+    \item applicazione dell’attenuazione;
+    \item somma dei contributi (diretto + riflessioni).
+\end{itemize}
+
+\paragraph{Aspetti implementativi}
+
+\begin{itemize}
+    \item gestione efficiente delle delay lines;
+    \item controllo parametrico (posizioni, coefficienti);
+    \item organizzazione modulare del codice.
+\end{itemize}
+
+\paragraph{Ottimizzazione}
+
+\begin{itemize}
+    \item limitare il numero di riflessioni esplicite;
+    \item utilizzare modelli di riverbero per il campo diffuso;
+    \item semplificare la modellazione direzionale quando necessario.
+\end{itemize}
+
+
+\vspace{2em}
+
+\section{Lezione 13 (16/03/2026) - Appunti sulla spazializzazione}
+
+\subsection{Programma revisionato: architettura software}
+\label{subsec:spatializer8ch}
+
+Features del programma:
+\lstinputlisting[language=Java,linerange={1-17}]{SPATIALIZER8ch.dsp}
+Dalla definizione delle dimensioni della stanza e delle coordinate della sorgente al calcolo del suono diretto:
+\lstinputlisting[language=Java,linerange={20-200}]{SPATIALIZER8ch.dsp}
+
+\subsection{Tavole in FAUST}
+
+In FAUST, le tavole (tables) rappresentano un meccanismo fondamentale per memorizzare e accedere a dati strutturati in blocchi di memoria. A differenza dei ritardi semplici o frazionari, che agiscono come code FIFO in cui il flusso temporale è strettamente vincolato, le tavole permettono l'accesso casuale (random access) ai campioni. Questo le rende strumenti indispensabili per implementare tecniche come la sintesi wavetable, la granulazione, gli inviluppi complessi o i buffer circolari.
+
+Il linguaggio mette a disposizione due primitive principali per la gestione delle tavole: \texttt{rdtable} (tavola a sola lettura) e \texttt{rwtable} (tavola in lettura e scrittura).
+
+\subsubsection{\texttt{rdtable}: Tavole a sola lettura}
+La primitiva \texttt{rdtable} crea una tabella i cui valori vengono calcolati e allocati al momento dell'inizializzazione del programma e non possono essere modificati durante l'esecuzione del DSP. La sua sintassi richiede tre argomenti:
+\begin{itemize}
+    \item \textbf{size}: un'espressione costante che definisce la dimensione della tavola in campioni;
+    \item \textbf{init}: un segnale che definisce i valori iniziali della tavola (viene valutato iterativamente dall'indice $0$ all'indice $size-1$);
+    \item \textbf{read\_index}: un segnale intero, che varia tra $0$ e $size-1$, indicante l'indirizzo da cui leggere il valore al tempo corrente.
+\end{itemize}
+Un esempio classico è la costruzione di un oscillatore basato su wavetable (evitando così il ricalcolo continuo della funzione trigonometrica):
+\begin{verbatim}
+size = 65536;
+// Inizializza un periodo di un'onda sinusoidale
+init(i) = sin(2 * ma.PI * i / size);
+// Fasore che genera l'indice di lettura
+read_idx = (+(freq * size / ma.SR) ~ %(size)) : int;
+osc = rdtable(size, init, read_idx);
+\end{verbatim}
+
+\subsubsection{\texttt{rwtable}: Tavole in lettura e scrittura}
+La primitiva \texttt{rwtable} permette invece di aggiornare dinamicamente i valori contenuti nella memoria durante l'elaborazione del segnale. È particolarmente utile per linee di ritardo con tempi di lettura variabili (interpolati esternamente), effetti di looper o registratori audio personalizzati. La sintassi prevede cinque argomenti:
+\begin{itemize}
+    \item \textbf{size}: la dimensione massima allocata per la memoria;
+    \item \textbf{init}: il segnale di inizializzazione (spesso $0.0$ per partire con un buffer vuoto);
+    \item \textbf{write\_index}: il segnale intero che indica la posizione in cui scrivere il nuovo campione;
+    \item \textbf{write\_signal}: il segnale in ingresso da memorizzare nell'indice specificato;
+    \item \textbf{read\_index}: il segnale intero che indica la posizione da cui leggere il campione in uscita.
+\end{itemize}
+È importante notare che le \texttt{rwtable} in FAUST sono processate in modo rigidamente sincrono: ad ogni ciclo di calcolo (campione), il compilatore assicura che l'operazione di lettura avvenga \textit{prima} di quella di scrittura nello stesso istante temporale. Questo garantisce un comportamento causale e deterministico, senza creare condizioni di corsa (race conditions) sulla gestione della memoria interna.
+
+
+
+\end{document}
