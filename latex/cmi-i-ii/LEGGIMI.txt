@@ -1,0 +1,6 @@
+Composizione musicale informatica I e II
+Giovanni Maria Vona. Dalle lezioni di Nicola Bernardini.
+
+Estrai l’intero archivio in una cartella, apri CMI-I-e-II.tex in TeXstudio e compila con pdfLaTeX. Esegui una seconda compilazione per allineare indice e riferimenti dopo le modifiche.
+
+Le immagini e i listati inclusi sono tutte le risorse necessarie alla compilazione della dispensa. Per eseguire alcuni esempi Python servono anche i file audio e le librerie del corso, come SMSLAT. Il riferimento ai materiali del docente è riportato nella dispensa.

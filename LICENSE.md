@@ -1,72 +1,17 @@
-# License
+# Licensing
 
-This repository contains materials with different authorship and licensing conditions.
+## Material by Giovanni Maria Vona
 
-Please read this file together with [`ATTRIBUTION.md`](ATTRIBUTION.md).
+Copyright © Giovanni Maria Vona.
 
-## 1. Student-authored materials
+Unless a file-specific notice states separate terms, the original material by Giovanni Maria Vona in this repository is licensed under the [Creative Commons Attribution–NonCommercial 4.0 International license (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en).
 
-Unless otherwise stated, the following materials authored by **Giovanni Maria Vona** are licensed under the **Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)**:
+This covers the author's original prose, commentary, editorial arrangement, LaTeX authoring and layout, original illustrations and synthetic examples, repository documentation, and original exercises and code. It covers the author-owned portions of the Italian edition, the English translation, and the earlier Computer Music II edition, in both PDF and source form.
 
-- personal notes;
-- explanations and commentary;
-- editorial structure of the handout;
-- LaTeX source files authored by Giovanni Maria Vona;
-- original figures, diagrams and formatting work;
-- student-written examples and exercises;
-- the PDF handout as a student-authored study document, excluding third-party or instructor-authored code listings and materials included within it.
+Under CC BY-NC 4.0 you may share and adapt the licensed material for noncommercial purposes, subject to the license terms, including crediting the author, linking to the license, and indicating changes. Contact Giovanni Maria Vona about commercial licensing of his material.
 
-You are free to share and adapt these materials for non-commercial purposes, provided that appropriate credit is given to the author.
+## Course and third-party material
 
-Full license text:
+Reproduced or adapted course material, code examples, and figures retain the terms supplied by their respective rightsholders. This applies to standalone files, excerpts and figures embedded in the PDFs, and files used to build the LaTeX editions. See [ATTRIBUTION.md](ATTRIBUTION.md) for the sources and notices identified for individual items.
 
-https://creativecommons.org/licenses/by-nc/4.0/
-
-## 2. Instructor-authored code and course examples
-
-Some code examples, scripts and course materials included in this repository or embedded as listings in the PDF handout were originally authored by **Nicola Bernardini** and distributed through the GitLab repository:
-
-SMELAT / TR-2024-2025  
-https://gitlab.com/SMELAT/TR-2024-2025
-
-These instructor-authored materials remain licensed under their original license, where applicable:
-
-**Creative Commons Attribution 4.0 International License (CC BY 4.0)**
-
-Full license text:
-
-https://creativecommons.org/licenses/by/4.0/
-
-The instructor-authored files included in this repository have not been modified, unless otherwise stated.
-
-## 3. Student-authored code
-
-Unless otherwise stated, code written by Giovanni Maria Vona and included in:
-
-```text
-examples/student-code/
-```
-
-is licensed under the **Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0)**.
-
-## 4. No additional restrictions on CC BY 4.0 materials
-
-The CC BY-NC 4.0 license applied to student-authored materials does not restrict the rights granted under the original CC BY 4.0 license for instructor-authored materials.
-
-In particular, instructor-authored code and examples originally licensed under CC BY 4.0 remain available under CC BY 4.0, even when included in this repository for documentation and study purposes.
-
-## 5. Commercial use
-
-Commercial use of student-authored materials licensed under CC BY-NC 4.0 is not permitted without prior written permission from the author.
-
-For licensing requests, corrections or collaborations, please contact the repository author.
-
-## 6. Disclaimer
-
-This repository is a personal study archive.
-
-It is not official course material of the Conservatorio Statale di Musica “O. Respighi”, and it does not represent an official publication by the institution or by the course instructor.
-
-## 7. Author
-
-Giovanni Maria Vona
+The CC BY-NC 4.0 license covers only rights granted by Giovanni Maria Vona. An item's inclusion or citation provides no additional rights or restrictions on that item's reuse. Keep the applicable upstream license texts, copyright notices, credits, and modification notices with the material. Some retained headers name a license family or contain a legacy identifier. See the attribution record for the exact wording and any terms that remain unverified.

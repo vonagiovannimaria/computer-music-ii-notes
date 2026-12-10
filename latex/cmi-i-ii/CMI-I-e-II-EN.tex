@@ -1,0 +1,1609 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+\documentclass[a4paper,11pt,twoside]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+% La protrusione rimane attiva. Disabilitare l'espansione evita l'errore
+% fatale di pdfTeX anche se l'installazione locale ricorre a un font bitmap.
+\usepackage[expansion=false]{microtype}
+
+\usepackage[inner=30mm,outer=24mm,top=26mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{comment}
+% \usepackage[unicode,pdfpagelabels]{hyperref}
+\usepackage[
+linktoc=all,     % Rende cliccabili SIA i titoli SIA i numeri di pagina
+colorlinks=true, % Rimuove i bordi rossi e colora il testo (opzionale)
+linkcolor=black  % Mantiene i link dell'indice neri (opzionale)
+]{hyperref}
+
+\definecolor{navy}{HTML}{000000}
+% navy: 223C52 ; muted: 475462
+\definecolor{muted}{HTML}{5b5b5b}
+\definecolor{hairline}{HTML}{A9B2B9}
+\definecolor{codefill}{HTML}{F4F5F6}
+\definecolor{codecomment}{HTML}{41564D}
+\hypersetup{
+  pdftitle={Computer Music I and II},
+  pdfauthor={Giovanni Maria Vona},
+  pdfsubject={Study notes from Nicola Bernardini's courses, academic years 2024-2025 and 2025-2026},
+  bookmarksopen=true
+}
+
+\sisetup{output-decimal-marker={.},group-digits=false}
+\captionsetup{font=small,labelfont={bf,sf},labelsep=period}
+\captionsetup[subfigure]{font=small}
+\setlength{\parskip}{3.5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{1.1em}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\textfloatsep}{13pt plus 4pt minus 3pt}
+\setlength{\intextsep}{11pt plus 3pt minus 2pt}
+\setlength{\floatsep}{11pt plus 4pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.80}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.66}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\raggedbottom
+
+\lstdefinelanguage{Faust}{
+  morekeywords={declare,import,library,process,with,letrec,case,par,seq,sum,prod},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]"
+}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\bfseries\color{navy},
+  commentstyle=\color{codecomment},
+  stringstyle=\color{navy},
+  backgroundcolor=\color{codefill},
+  rulecolor=\color{hairline},
+  numbers=left,
+  numberstyle=\scriptsize\sffamily\color{muted},
+  numbersep=8pt,
+  frame=single,
+  framesep=4pt,
+  xleftmargin=2em,
+  xrightmargin=0.25em,
+  aboveskip=7pt,
+  belowskip=8pt,
+  columns=fullflexible,
+  keepspaces=true,
+  tabsize=4,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  upquote=true,
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {é}{{\'e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+    {À}{{\`A}}1 {È}{{\`E}}1 {É}{{\'E}}1 {ç}{{\c c}}1 {ŷ}{{\^y}}1
+    {’}{{\textquotesingle}}1 {‑}{{-}}1 {–}{{\textendash}}1 {—}{{\textemdash}}1
+    {·}{{\ensuremath{\cdot}}}1 {•}{{\textbullet}}1
+    {²}{{\ensuremath{{}^{2}}}}1 {¹}{{\ensuremath{{}^{1}}}}1 {⁻}{{\ensuremath{{}^{-}}}}1
+    {α}{{\ensuremath{\alpha}}}1 {β}{{\ensuremath{\beta}}}1
+    {θ}{{\ensuremath{\theta}}}1 {ρ}{{\ensuremath{\rho}}}1 {φ}{{\ensuremath{\phi}}}1
+    {→}{{\ensuremath{\to}}}1 {∇}{{\ensuremath{\nabla}}}1
+    {∈}{{\ensuremath{\in}}}1 {≈}{{\ensuremath{\approx}}}1
+    {❓}{{?}}1 {💡}{{\ensuremath{\circledast}}}1 {📊}{{\ensuremath{\boxdot}}}1
+    {📝}{{\ensuremath{\lozenge}}}1 {🚀}{{\ensuremath{\triangleright}}}1
+}
+
+\makeatletter
+\newcommand{\runningline}[2]{%
+  \vbox{\hbox to\textwidth{\small\sffamily\color{muted}#1\hfil#2}%
+        \vskip3pt{\color{hairline}\hrule height .35pt}}}
+\def\ps@dispensa{%
+  \let\@mkboth\markboth
+  \def\@oddhead{\runningline{\nomecorso}{\rightmark}}%
+  \def\@evenhead{\runningline{\leftmark}{\nomecorso}}%
+  \def\@oddfoot{\hfil{\small\sffamily\color{muted}\thepage}}%
+  \def\@evenfoot{{\small\sffamily\color{muted}\thepage}\hfil}}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {2.3ex plus 1ex minus .2ex}{.85ex}%
+  {\normalfont\LARGE\bfseries\color{navy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {2.3ex plus .6ex minus .2ex}{.7ex}%
+  {\normalfont\large\bfseries\color{navy}}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+  {1.8ex plus .4ex minus .2ex}{.55ex}%
+  {\normalfont\normalsize\bfseries}}
+\newcommand{\lesson}[2]{%
+  \par
+  \refstepcounter{section}%
+  \addcontentsline{toc}{section}{\protect\numberline{\thesection}#2}%
+  \markboth{Lesson \thesection}{Lesson \thesection}%
+  {\noindent\small\sffamily\color{muted}\textbf{Lesson \thesection}\hfill #1\par}%
+  \nobreak\vspace{2pt}%
+  {\color{hairline}\hrule height .45pt}%
+  \nobreak\vspace{9pt}%
+  {\noindent\LARGE\bfseries\color{navy}#2\par}%
+  \nobreak\vspace{8pt}}
+\def\ps@plain{%
+  \let\@mkboth\@gobbletwo
+  \let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfil{\small\sffamily\color{muted}\thepage}}%
+  \def\@evenfoot{{\small\sffamily\color{muted}\thepage}\hfil}}
+\newcommand{\openright}{%
+  \clearpage
+  \ifodd\value{page}\else
+    \thispagestyle{empty}\null\newpage
+  \fi}
+\makeatother
+
+% Colori scuri e sfondi poco saturi per lettura a schermo e stampa.
+\definecolor{weblink}{HTML}{174CA0}
+\definecolor{pyPaper}{HTML}{F4F7FA}
+\definecolor{pyRule}{HTML}{A8BBCD}
+\definecolor{pyWord}{HTML}{173D80}
+\definecolor{pyCall}{HTML}{006258}
+\definecolor{pyString}{HTML}{8A3E24}
+\definecolor{pyComment}{HTML}{4B5A68}
+\definecolor{faustPaper}{HTML}{F8F5FA}
+\definecolor{faustRule}{HTML}{BDAEC6}
+\definecolor{faustWord}{HTML}{602D77}
+\definecolor{faustCall}{HTML}{234B80}
+\definecolor{faustString}{HTML}{815117}
+\definecolor{faustComment}{HTML}{405D4B}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=weblink,
+  urlcolor=weblink,
+  citecolor=weblink,
+  linktoc=page
+}
+
+\lstdefinestyle{PythonPrint}{
+  language=Python,
+  backgroundcolor=\color{pyPaper},
+  rulecolor=\color{pyRule},
+  keywordstyle=\bfseries\color{pyWord},
+  keywordstyle=[2]\bfseries\color{pyCall},
+  morekeywords=[2]{np,plt,torch,numpy,matplotlib,pdb,range,enumerate,len,print,zip,abs,float,int},
+  stringstyle=\color{pyString},
+  commentstyle=\itshape\color{pyComment}
+}
+\lstdefinestyle{FaustPrint}{
+  language=Faust,
+  backgroundcolor=\color{faustPaper},
+  rulecolor=\color{faustRule},
+  keywordstyle=\bfseries\color{faustWord},
+  keywordstyle=[2]\bfseries\color{faustCall},
+  morekeywords=[2]{hslider,vslider,nentry,checkbox,button,hgroup,vgroup,tgroup,rdtable,rwtable,select2,route,de,fi,os,no,ba,si,ma,it,ef},
+  stringstyle=\color{faustString},
+  commentstyle=\itshape\color{faustComment}
+}
+\lstset{style=PythonPrint}
+
+\renewcommand*{\theHsection}{\arabic{part}.\arabic{section}}
+\newcommand{\annualita}[5]{%
+  \openright
+  \refstepcounter{part}%
+  \addcontentsline{toc}{part}{#1}%
+  \setcounter{section}{0}%
+  \gdef\nomecorso{#1}%
+  \markboth{}{}%
+  \thispagestyle{empty}%
+  \vspace*{34mm}%
+  {\noindent\small\sffamily\bfseries\color{navy}#2\par}%
+  \vspace{8mm}%
+  {\color{navy}\hrule height .7pt}%
+  \vspace{11mm}%
+  {\noindent\fontsize{28}{32}\selectfont\bfseries\color{navy}#5\par}%
+  \vspace{6mm}%
+  {\noindent\large\itshape #3\par}%
+  \vspace{13mm}%
+  \noindent\begin{minipage}{.84\linewidth}
+  #4
+  \end{minipage}%
+  \par\clearpage
+}
+\newcommand{\corsofig}[4][.78]{%
+  \par\addvspace{10pt}%
+  \noindent\begin{minipage}{\linewidth}
+    \centering
+    \captionsetup{type=figure}
+    \includegraphics[width=#1\linewidth,height=91mm,keepaspectratio]{materiali-I/#2}
+    \caption{#3}
+    \label{#4}
+  \end{minipage}\par\addvspace{9pt}%
+}
+\newcommand{\corsocode}[2][]{%
+  \lstinputlisting[style=PythonPrint,#1]{materiali-I/#2}%
+}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\raggedright
+\sffamily
+\vspace*{2mm}
+{\small\bfseries\color{navy} Conservatorio Statale di Musica ``Ottorino Respighi''\par}
+{\small\color{muted} Latina \enspace\textperiodcentered\enspace degree programme in Sound Engineering\par}
+
+\vspace{14mm}
+% {\color{navy}\rule{\textwidth}{0.7pt}\par}
+\vspace{7mm}
+{\rmfamily\fontsize{34}{38}\selectfont\bfseries\color{navy}
+  Computer Music I and II\par}
+\vspace{4mm}
+{\rmfamily\Large\itshape from the lectures of Nicola Bernardini\par}
+\vspace{5mm}
+{\small\color{muted} Academic years 2024--2025 and 2025--2026\par}
+
+\vfill
+\includegraphics[width=\textwidth]{images/fourier_series-011.png}\par
+\vfill
+
+% {\color{hairline}\rule{\textwidth}{0.45pt}\par}
+\vspace{5mm}
+{\normalsize \center{Giovanni Maria Vona}\par}
+\vspace{2mm}
+% {\small\color{muted} Dalle lezioni di Nicola Bernardini\par}
+\vspace*{7mm}
+\end{titlepage}
+\ifodd\value{page}\else
+  \thispagestyle{empty}\null\newpage
+\fi
+
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\pagestyle{plain}
+\phantomsection
+\addcontentsline{toc}{section}{Personal note}
+\section*{Personal note}
+
+These pages bring together two years of Computer Music. My notes from the second course began as questions, definitions to revisit, and names of tools. Over time they grew into fuller explanations and experiments with code. Putting them in order took me back to the previous year's lectures, where many of the ideas we took for granted in the second course had first been introduced.
+
+For the first year I drew on the published course materials: the syllabus, the whiteboards, scripts, and plots. For the second, I returned to my lecture notes, along with their figures and listings. The explanations connect formulas, code, and listening. The examples selected for the first course point back to the originals in the lesson materials.
+
+\clearpage
+\begingroup
+\hypersetup{linktoc=all, linkcolor=black}
+\setlength{\parskip}{0pt}
+\linespread{0.92}\selectfont
+\tableofcontents
+\endgroup
+\openright
+\pagenumbering{arabic}
+\pagestyle{dispensa}
+
+\annualita{Computer Music I}{2024--2025}{Analysis and resynthesis through spectral modelling}{From building simple waveforms to analysing a recorded sound. Windows and transforms lead into peak detection, partial tracking, and resynthesis in Csound.}{Computer Music I}
+
+\lesson{4 November 2024}{Listening, describing, reconstructing}
+\label{i:inizio}
+\thispagestyle{plain}
+
+The first session begins with the functions music can serve, their relationship to musical genres, and the choice of tools for making and studying sound. The distinction suggests a concrete question to ask before choosing a technology. What do we need to preserve about a sound for its reconstruction to serve the musical function we have in mind? Rapid changes often matter in an attack. For a sustained sound, tuning, the evolution of its components, and the character of its grain become more important.
+
+\subsection{The computer as a working tool}
+
+The tools introduced correspond to different stages of the same process. NumPy and Octave let us set up numerical experiments, Matplotlib lets us inspect the results, and Csound, Pure Data, and SuperCollider let us build and listen to a synthesis. Audacity helps select an excerpt from a recording. A terminal, text editor, and Git make it possible to preserve and repeat an experiment by specifying its program, parameters, and input files. The Python demonstrations accompany the move from the whiteboard to the analysis of a recording. The \href{https://gitlab.com/SMELAT/TR-2024-2025}{course materials} collect the experiments and assignments.
+
+\subsection{The parameters of an oscillation}
+
+A periodic signal satisfies $x(t+T)=x(t)$. If $T$ is its smallest positive period, the fundamental frequency is $f_0=1/T$. The simplest case is sinusoidal oscillation:
+\[
+  x(t)=A\sin(2\pi f t+\phi).
+\]
+With $A\geq0$, $A$ is the peak amplitude, $f$ counts cycles per second, and $\phi$ gives the phase at time zero. Angular frequency $\omega=2\pi f$ expresses frequency in radians per second. At \SI{1000}{\hertz}, a cycle lasts \SI{1}{\milli\second}, as in the whiteboard example. Changing $\phi$ shifts the cycle relative to the origin. Changing $f$ changes its duration. A more complex waveform can also repeat regularly. The next lesson asks how to describe it in terms of elementary oscillations.
+
+\subsection{An example of reconstruction by ear}
+
+Consider a plucked string. Preserving its pitch requires estimating the fundamental and following its variations. The attack also helps identify the gesture and may contain a short burst of noise. The timbre continues to change after the attack as the higher partials tend to lose energy faster than the lower ones.
+
+For a minimal model, add two partials at \SI{220}{\hertz} and \SI{440}{\hertz}. If their linear peak amplitudes are $0.5$ and $0.25$, the second is about \SI{6.02}{\decibel} below the first. Two oscillators and two envelopes can then reconstruct the body of the sound. To hear what is missing, compare the first \SI{30}{\milli\second} and a portion of the sustain separately. The distinction between the sinusoidal component and the residual will return in \hyperref[i:resintesi]{resynthesis in Csound}.
+
+\corsofig[.53]{20241104/TdSTR-I_anno-20241104.png}{Period, amplitude, and phase in the whiteboard diagrams.}{i:lavagna}
+
+\par\penalty-120\vspace{1.8em}
+\lesson{11 November 2024}{Sines, cosines, and decomposition through products}
+\label{i:prodotti}
+
+The first Python experiments isolate one parameter at a time. On the domain defined by \texttt{np.linspace}, we plot $\sin(t)$ and $\cos(t)$, then $\sin(t)$ and $\sin(2t)$. Cosine leads sine by a quarter cycle. The argument $2t$ doubles the frequency. Halving the second oscillation's amplitude and adding it to the first changes the shape within each period while preserving the fundamental frequency. The listing reproduces this last comparison.
+
+\corsofig[.72]{20241111/04-sum_01.png}{Sum of a sinusoid and its second harmonic at half amplitude.}{i:somma}
+
+\corsocode{20241111/04-sum_01.py}
+
+\subsection{From sums to products}
+
+Multiplying two sinusoids produces terms at the difference and sum frequencies.
+\[
+ \sin(\omega t)\sin(\nu t)=
+ \tfrac12\big[\cos((\omega-\nu)t)-\cos((\omega+\nu)t)\big].
+\]
+Squaring a sinusoid corresponds to $\omega=\nu$. The first component is constant and the second oscillates at twice the frequency. If the two angular frequencies are close, the difference term has a long period. The experiment with a ratio of $1.05$ shows how this component survives averaging over an interval in which the faster oscillations largely cancel.
+
+\subsubsection{What remains after averaging}
+
+The product behaves differently depending on the test frequency.\footnote{For the progression from products of sinusoids to the DFT, see Nicola Bernardini, \emph{Elaborazione Numerica dei Segnali Musicali}, Sapienza University of Rome, academic year 2007--2008, version 8, 4 February 2014, pp.~2--7 and 12--21.} When comparing $\sin(\omega t)$ and $\sin(\nu t)$ with $\omega\ne\nu$, the difference term also oscillates. Over a common interval containing a whole number of cycles, the positive and negative areas cancel. When $\omega=\nu$, however,
+\[
+  \sin^2(\omega t)=\frac12-\frac12\cos(2\omega t).
+\]
+Averaging cancels the double-frequency term and retains the constant $1/2$. The experiment therefore measures similarity to a test sinusoid. Over a shorter interval, two close frequencies can produce a substantial average even when they differ, because the difference term has completed too little of its cycle for the areas to cancel.
+
+To see the cancellation without choosing durations at random, use the angle $\theta=2\pi f_0t$ and observe one period, from $0$ to $2\pi$. On the harmonic grid, the product $\sin(2\theta)\sin(\theta)$ contains cosines of orders $1$ and $3$. Both average to zero over that period. The product $\sin(2\theta)\sin(2\theta)$ contains a constant and a cosine of order $4$. The first comparison gives zero and the second gives $1/2$. This is what it means for the two sines to be \emph{orthogonal}.
+
+\subsection{A decomposition by hand}
+
+The average product can be used to find a component of a signal. Generate sines at test frequencies, multiply each one by the signal, and sum the products. For a whole number of periods on an orthogonal grid, the product of two different sines averages to zero. A unit sine multiplied by itself averages to $1/2$. Off the grid, cancellation is only approximate. The script \texttt{08-dft\_01.py} applies this procedure to a \SI{1}{\hertz} sinusoid, comparing positive and negative frequencies.
+
+Sine is odd and cosine is even. With a symmetric origin and interval, their product is odd and sums to zero. A sinusoid with arbitrary phase requires both projections:
+\[
+  A\cos(\omega t+\phi)
+   = A\cos\phi\,\cos(\omega t)-A\sin\phi\,\sin(\omega t).
+\]
+The next lesson combines this pair of numbers into a complex coefficient.
+
+\subsubsection{From projection to Fourier series}
+
+Let $x(t)$ be a periodic signal with period $T_0=1/f_0$. The idea of a \emph{Fourier series} is to measure how much of the signal is present in each harmonic at frequency $kf_0$, repeating the comparison with a cosine and a sine. For the cosine, the coefficient that recovers its amplitude is
+\[
+  a_k=\frac{2}{T_0}\!\int_0^{T_0}x(t)\cos(2\pi k f_0t)\,dt.
+\]
+The coefficient $b_k$ is obtained in the same way, substituting sine for cosine. The factor $2$ compensates for the average of $1/2$ of the square of a unit sinusoid. The constant component is obtained by simply averaging $x(t)$.
+
+Apply the calculation to the signal in the previous listing. When $x=\sin\theta+\tfrac12\sin 2\theta$, the average of its product with $\sin 2\theta$ is
+\[
+  \underbrace{\frac{1}{2\pi}\int_0^{2\pi}\!\sin\theta\sin 2\theta\,d\theta}_{0}
+  + \frac12
+    \underbrace{\frac{1}{2\pi}\int_0^{2\pi}\!\sin^2 2\theta\,d\theta}_{1/2}
+  =\frac14 .
+\]
+Doubling gives $b_2=1/2$, the amplitude of the second harmonic set in the program. With a cosine reference, a harmonic can appear partly in the sine projection and partly in the cosine projection. Reconstructing it requires both numbers, which together determine amplitude and phase.
+
+\subsection{Reconstructing a sound from a recording}
+
+The exercise is to choose a recorded sound and reconstruct it with synthesis tools. Listen to the whole sound first, then focus on attack, duration, pitch, and how the components blend. The window depends on which feature the analysis needs to reveal. The reconstruction becomes musical material when the excerpt can be repeated and organised rhythmically or melodically while retaining an audible relationship to the original.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{18 November 2024}{Complex numbers and analysis frequencies}
+
+Comparing projections onto sines and cosines calls for a representation that preserves amplitude and phase together. In the complex plane, a number $z=a+jb$ is a point with coordinates $a$ and $b$, where $j^2=-1$. Its magnitude is $\sqrt{a^2+b^2}$ and its argument is the angle of the vector relative to the real axis. The conjugate $\bar z=a-jb$ reflects the point across the real axis and satisfies $z\bar z=|z|^2$. The Python scripts write the imaginary unit as \texttt{1j}.
+
+\paragraph{Two ways to read the same number.}
+
+The Cartesian coordinates $a$ and $b$ are the projections of the vector onto the real and imaginary axes. Polar coordinates describe the same vector by its length $R$ and angle $\theta$. The conversion is
+\[
+  z=a+jb=R(\cos\theta+j\sin\theta),\qquad
+  a=R\cos\theta,\quad b=R\sin\theta.
+\]
+For a nonzero vector, the angle is obtained from both components, for example using $\operatorname{atan2}(b,a)$, which distinguishes the quadrants. For $z=0$, the direction is undefined. The same idea applies in a spectrum. Phase carries little information where the magnitude approaches zero.
+
+Multiplying by $j$ turns $a+jb$ into $-b+ja$. The vector has the same length and rotates a quarter turn anticlockwise. The powers of $j$ thus pass through $1,j,-1,-j$ and return to $1$. This short cycle is already a complex exponential sampled at four equally spaced points.
+
+\subsection{The exponential as a rotation}
+
+Euler's formula gives $e^{j\theta}=\cos\theta+j\sin\theta$. A unit complex exponential traces the unit circle, and its projections onto the two axes give sine and cosine. One plot in the lesson traces the curve in the $(\Re z,\Im z)$ plane, and another shows the two coordinates against the rotation parameter. Choosing a positive real base $a$ gives $a^{jt}=e^{jt\log a}$. With base $e$, the angle equals the parameter in the exponent, directly relating the rotation to angular frequency.
+
+\subsubsection{How sine and cosine enter the exponential}
+
+Substitute $z=j\theta$ into the exponential's series expansion. The even powers of $j$ alternate between $1$ and $-1$, and the odd powers between $j$ and $-j$. Grouping the terms gives
+\[
+  e^{j\theta}
+  =\underbrace{\left(1-\frac{\theta^2}{2!}+\frac{\theta^4}{4!}-\cdots\right)}_{\cos\theta}
+   +j\underbrace{\left(\theta-\frac{\theta^3}{3!}+\frac{\theta^5}{5!}-\cdots\right)}_{\sin\theta}.
+\]
+The magnitude of $e^{j\theta}$ is $1$. Multiplying two rotations of angles $\theta$ and $\psi$ gives $e^{j(\theta+\psi)}$. The conjugate $e^{-j\theta}$ gives the reverse rotation. This property explains the sign in the transform. To compare a signal rotation with a reference, use the conjugate of the reference. If the angles advance at the same rate, only their initial phase difference remains in the product.
+
+\[
+ \cos\theta=\tfrac12\big(e^{j\theta}+e^{-j\theta}\big),\qquad
+ \sin\theta=\frac{e^{j\theta}-e^{-j\theta}}{2j}.
+\]
+A real cosine is the sum of two rotations in opposite directions, each at half the amplitude. In a sine, the coefficients of the two rotations are imaginary and conjugate. For real signals, this symmetry allows us to retain just one side of the spectrum as long as we preserve the reconstruction convention.
+
+\subsection{Projecting onto a rotation}
+
+Multiplying $e^{j2\pi f_0t}$ by $e^{-j2\pi ft}$ gives a rotation at frequency $f_0-f$. When the frequencies match, a constant remains and the average product reaches its maximum. For different frequencies, the contribution depends on how many cycles of the difference fall within the observation interval. In discrete time, over $N$ samples, the exponentials at frequencies $k f_s/N$ are mutually orthogonal. The \SI{1.02}{\hertz} example samples the projection on a test grid that leaves out that frequency. The response consequently extends over several points around the peak.
+
+\subsubsection{One sum, two projections}
+
+Let $x[n]$ be a real signal and $\theta_n$ the reference angle at sample $n$. Expanding the exponential within the sum gives
+\[
+ \sum_n x[n]e^{-j\theta_n}
+ =\sum_n x[n]\cos\theta_n
+  -j\sum_n x[n]\sin\theta_n .
+\]
+The real part gives the cosine projection. The imaginary part gives the negative of the sine projection. The exponential thus combines the two measurements from the previous lesson into one coefficient. Its length and angle can be read from it, with an amplitude scale that depends on the normalisation.
+
+\paragraph{Why some rotations cancel.}
+Consider $N=8$ samples of $e^{j2\pi n/8}$. For bin $k=1$, multiply by $e^{-j2\pi n/8}$. Each product is $1$ and the sum is $8$. For bin $k=3$, the product is $e^{-j2\pi(2)n/8}$. The values $1,-j,-1,j$ occur twice, and their sum is zero. More generally, for any integer bin difference that is nonzero modulo $N$, the products trace a whole number of rotations and their geometric sum is zero.
+
+\paragraph{What changes between two bins.}
+In the listing and Figure~\ref{i:offgrid-complex}, the signal frequency is \SI{1.02}{\hertz}, while the test frequencies are spaced \SI{0.1}{\hertz} apart. The test at \SI{1}{\hertz} leaves a slow rotation of \SI{0.02}{\hertz}. During the observation interval, the products point in different directions and their average is smaller, though still appreciable. Nearby grid points also pick up some of the response. This gives a first view of the spectral leakage we will examine when studying windows.
+
+\corsofig[.68]{20241118/10-dft_05.png}{Response on a test grid to a \SI{1.02}{\hertz} complex exponential.}{i:offgrid-complex}
+
+\corsocode{20241118/10-dft_05.py}
+
+The listing uses an explicitly chosen frequency grid. The standard DFT uses a grid determined by $f_s$ and the transform length. The example still helps show how the projection behaves between bins. To see the distribution of contributions clearly, plot the complex magnitude, as in the next lesson.
+
+% Il titolo della lezione apre la pagina successiva anche per l'indice.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{25 November 2024}{The DFT from a test tone to a recorded sound}
+\label{i:dft}
+
+The examples move from the exponential to a real cosine at \SI{1.02}{\hertz}, then to a signal with several components and to an excerpt from a recording. Complex projection preserves amplitude and phase. A magnitude plot shows at a glance where the signal is concentrated.
+
+\subsection{Samples, bins, and symmetries}
+
+For $N$ samples taken uniformly at rate $f_s$, the DFT is
+\[
+  X[k]=\sum_{n=0}^{N-1}x[n]\,e^{-j2\pi kn/N},
+  \qquad 0\leq k<N .
+\]
+Bin $k$ corresponds to $k\,f_s/N$ modulo $f_s$. In the two-sided representation, the higher indices are read as negative frequencies. For a real signal, $X[N-k]=\overline{X[k]}$ for $1\leq k<N$. The DC term and, for even $N$, the Nyquist bin are real. With this normalisation, a bin-centred cosine has peak amplitude $2|X[k]|/N$ at an interior positive bin. The factor of $2$ combines the contributions from both sides. The phase is $\arg X[k]$, measured relative to the frame's time origin.
+
+\subsubsection{How the DFT grid is built}
+
+For a block of $N$ samples, from index $0$ to index $N-1$, the DFT uses as references rotations that complete a whole number of turns in $N$ steps. The reference for bin $k$ advances by $2\pi k/N$ radians per sample. With samples spaced $1/f_s$ seconds apart, this angular step corresponds to $k f_s/N$ hertz. The bin spacing is therefore the reciprocal of the block duration $N/f_s$. If the block is treated as one period, the first sample of the next repeat would be at $n=N$, after $n=N-1$.
+
+The grid can also be understood as points on the unit circle. Setting $W=e^{-j2\pi/N}$, the weight multiplying $x[n]$ in $X[k]$ is $W^{kn}$. For $k=0$, all weights are $1$ and $X[0]$ is the sum of the samples. For $k=1$ the sequence makes one turn in $N$ steps. For $k=2$ it makes two. Bin $N-1$ has the same weights as bin $-1$: adding $N$ to $k$ introduces a factor $e^{-j2\pi n}=1$ for each sample. This is why the bins at the upper end of the grid can be labelled with negative frequencies.
+
+\subsubsection{A complete calculation with four samples}
+
+Consider $x[n]=(1,\,1,\,-1,\,-1)$ for $n=0,\ldots,3$. With $N=4$, $W=-j$. For each coefficient, multiply the four samples by their corresponding weights and sum the products:
+\[
+\begin{array}{c|c|c}
+ k & \text{weights applied to the four samples} & X[k]\\
+ \hline
+ 0 & (1,\,1,\,1,\,1)       & 0\\
+ 1 & (1,\,-j,\,-1,\,j)    & 2-2j\\
+ 2 & (1,\,-1,\,1,\,-1)    & 0\\
+ 3 & (1,\,j,\,-1,\,-j)    & 2+2j
+\end{array}
+\]
+For example, $X[1]=1-j+1-j$. Both the DC and Nyquist components are zero. The coefficients in bins $1$ and $3$ are conjugates. The positive bin gives $|X[1]|=2\sqrt{2}$ and $\arg X[1]=-\pi/4$. Applying the scale $2/N$ and interpreting the phase relative to a cosine gives
+\[
+  x[n]=\sqrt{2}\cos\!\left(\frac{\pi}{2}n-\frac{\pi}{4}\right).
+\]
+Evaluating the cosine at the four instants gives exactly the original samples. The example links the spectrum directly to the signal in time.
+
+\paragraph{The DFT and FFT in practice.}
+The calculation above makes the DFT explicit. Given the same conventions, an FFT produces the same coefficients by reusing operations that would otherwise be repeated for many bins. For a given excerpt, the grid stays the same. A faster implementation allows more transforms to be calculated, as when applying the DFT to a sequence of frames.
+
+\subsection{Linear magnitude and decibels}
+
+The magnitude is $|X[k]|=\sqrt{(\Re X[k])^2+(\Im X[k])^2}$. Amplitude ratios use $20\log_{10}(A/A_{\mathrm{ref}})$ and power ratios use $10\log_{10}(P/P_{\mathrm{ref}})$. A value in dB is meaningful when its reference is known. A logarithmic scale requires handling zeros, for example by setting a lower bound appropriate to the dynamic range on display.
+
+\subsubsection{Checking the scale against a known tone}
+
+To measure a level from the spectrum, first check what the program returns for a bin-centred sinusoid. In the direct calculation in this lesson, $|X[k]|$ grows with $N$. Some scripts divide the sum by the sample count during analysis. In that case the two coefficients of a unit-amplitude cosine, at opposite frequencies, have magnitude $1/2$. For a one-sided amplitude spectrum, combine the two contributions. The DC and Nyquist bins, when present, are their own mirror images and are left undoubled.
+
+Decibel levels also depend on this choice. With unit amplitude as the reference, a ratio of $1/2$ is about \SI{-6.02}{\decibel}. This is the level difference between one side of the cosine spectrum and its peak amplitude. If the spectral maximum is the reference, all levels are relative to that maximum. Recording the convention prevents a scale factor in the program from being mistaken for a difference in the sound.
+
+\subsection{Several components and a first real sound}
+
+A sum of cosines superposes their complex responses. Where the lobes of neighbouring components overlap, the resulting magnitude depends on their relative phase. In the plot from \texttt{04-dft\_04.py}, the fundamental and its multiple produce two positive-frequency regions and their negative-frequency counterparts.
+
+\corsofig[.75]{20241125/04-dft_04.png}{Waveform and two-sided magnitude spectrum of a sum of two cosines.}{i:multicomponente}
+
+For \texttt{low\_pad-mono.wav}, read the sample rate from the WAV file and select a range of samples. The examples convert integer values by dividing by $2^{15}$, the appropriate reference for signed 16-bit PCM. For the time axis of a segment starting at $n_0$, each point has coordinate $(n_0+n)/f_s$. For the DFT, use the actual $f_s$. The explicit grids extending to $\pm20$~kHz are evaluation frequencies chosen for the experiments and should be interpreted in light of the file's sample rate.
+
+The time interval has immediate consequences. A short excerpt localises an event better but broadens the component lobes. A long excerpt separates nearby components if they stay sufficiently stable. Windowing in the next lessons gives more control over this trade-off.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{2 December 2024}{Harmonicity, duration, and first windows}
+
+A sum of oscillations is periodic if the frequencies share a common fundamental. In musical analysis, harmonic partials have frequencies that are integer multiples of a perceptually relevant fundamental. A partial close to a multiple can still differ enough to change the waveform from one period to the next. This matters when reconstructing sounds. Imposing integer ratios can make a timbre more regular when its character in the recording depends on displaced partials.
+
+\subsection{An example with a displaced third partial}
+
+The course model combines three sines with frequency ratios $1:2:2.89$ and amplitudes $1$, $0.5$, and $0.333$. The third also has an initial phase of $\pi/5$. Its departure from $3f$ is visible in the spectrum if the analysis duration and window allow the two positions to be distinguished. With test frequencies this low, the plot contains only a few cycles, which makes the effect of the window envelope on the components easy to follow.
+
+\corsofig[.73]{20241202/03-dft_03.png}{Composite signal and magnitudes of its projections. The third component is at $2.89f$.}{i:parziali}
+
+\subsection{Increasing the observation time}
+
+For \texttt{low\_pad-mono.wav}, the course materials compare excerpts of 8000 and 12000 samples starting at the same offset. At the same $f_s$, the second is one and a half times as long. For a nearly stationary excerpt, the lobe associated with a component narrows. If the sound changes during that time, the spectrum integrates its behaviour over a longer interval. Comparing the waveforms also helps determine whether the longer duration has revealed a structure or mixed two moments of the sound.
+
+Cropping is equivalent to multiplying the signal by a rectangular window. The lesson introduces the Hann window as an envelope that attenuates the ends of the frame. Multiplication in time corresponds to convolution in frequency, so the window response shapes a lobe around each component. The next lesson compares the consequences for two components at different levels.
+
+\subsubsection{Why duration and boundaries change the spectrum}
+
+A tone built to land on a bin completes a whole number of periods within the block. When the block repeats, the tone resumes at the phase expected for the next sample. For an off-bin tone, the phase reached at the end and the phase at which the block restarts differ. Repeating the excerpt can then create a discontinuity at the join. Representing that block with DFT rotations, all of which close after $N$ steps, requires contributions from several nearby bins. Those bins belong to the window response to one component, so a secondary maximum in the plot needs interpretation before it is identified as a new partial.
+
+At \SI{48000}{\hertz}, 8000 samples give about \SI{166.7}{\milli\second} of observation, with unpadded DFT bins \SI{6}{\hertz} apart. For 12000 samples, the values are \SI{250}{\milli\second} and \SI{4}{\hertz}. The second excerpt really does contain more sound. The longer duration follows the product with the test frequency for more time, giving two nearby frequencies a better chance of being distinguished as long as the signal stays sufficiently stable. A denser test grid for the same excerpt gives a clearer view of the profile already observed.
+
+The Hann window gradually attenuates the ends. In the frequency domain it reduces distant lobes at the cost of a wider main lobe. Test the trade-off first on a single tone and then on two tones, one weaker than the other. If the weaker tone emerges only with the smoother window, the strong component's lower sidelobes may explain the difference. If two close peaks merge, main-lobe width becomes important. These are two ways to read the comparison that opens the next lesson.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{9 December 2024}{Windowing and short-time analysis}
+\label{i:finestre}
+
+When a sinusoid is observed for a finite duration, its spectral energy spreads around its nominal frequency. A rectangular window of $M$ samples has a response with magnitude proportional to
+\[
+  \left|\frac{\sin(M\omega/2)}{\sin(\omega/2)}\right|.
+\]
+The limit at $\omega=0$ is $M$. The main lobe is narrow and the sidelobes can obscure weaker components. This spectral spreading, or \emph{leakage}, is especially visible for frequencies between bins. A symmetric Hann applies the weights
+\[
+  w[n]=\tfrac12\left(1-\cos\frac{2\pi n}{M-1}\right),
+  \qquad 0\leq n<M.
+\]
+The sidelobes are lower and the main lobe wider. Hamming uses a different combination of a constant and a cosine to reduce the nearest sidelobes. The four-term Blackman--Harris window offers strong sidelobe attenuation with a wider main lobe. In the listings, \texttt{np.blackman} denotes a different window, the Blackman.
+
+\subsection{Distinguishing normalisation and compensation}
+
+In the first experiments, division by full scale converts integer samples into relative values. Peak normalisation changes the gain of the excerpt according to its maximum. To ensure $|x[n]|\leq1$, divide by $\max_n |x[n]|$ when it is nonzero. Some examples use only the positive maximum. When comparing levels across excerpts, it helps to retain the original scale.
+
+Windowing also changes component amplitudes. For an isolated sinusoid near a bin centre, the coherent gain is $G=\sum_n w[n]/M$. For Hann it is about $1/2$. The example therefore compensates with a factor of $2$ in the comparison panel. This level correction helps estimate spectral amplitudes. In resynthesis, compensating for frame edges requires an appropriate overlap of the windows.
+
+\corsofig[.83]{20241209/03-dft_02-hann.png}{Comparison of rectangular cropping and Hann windowing on an excerpt from \texttt{low\_pad-mono.wav}.}{i:hann}
+
+\subsection{Sliding the window}
+
+The \emph{Short-Time Fourier Transform} applies the same measurement at positions spaced $H$ samples apart. The length $M$ determines how many samples contribute to a spectrum. The hop $H$ determines how often a new spectrum is measured. In \texttt{04-stft\_01.py}, $M=1000$ and $H=250$, so consecutive frames overlap by three quarters. The program builds a magnitude matrix from a sequence of explicit projections. This leads to an FFT-based version and a visual representation over time.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{16 December 2024}{Zero-padding and the phase origin}
+\label{i:padding}
+
+In the previous lesson we multiplied an excerpt of a signal by a window. Now we need to decide how to place that excerpt in the transform vector. \emph{Zero-padding} determines the length of the FFT vector. \emph{Zero-phasing}, or \emph{zero-phase windowing}, determines which sample represents time zero. Both operations can be applied to the same frame.
+
+
+
+
+
+
+\subsection{Zero-padding: adding zeros before the FFT}
+
+Let $u[n]$ be the windowed frame of $M$ samples. To calculate an FFT of length $N>M$, copy the frame into the first $M$ positions of the vector and fill the remaining $N-M$ positions with zeros. For example, five samples can be placed in a vector of eight elements:
+
+
+
+
+\[
+\bigl[u[0],\,u[1],\,u[2],\,u[3],\,u[4],\,0,\,0,\,0\bigr].
+\]
+The duration of the signal actually observed is still $M/f_s$. The FFT, however, uses a grid of $N$ points with spacing $f_s/N$.
+
+
+
+At \SI{48000}{\hertz}, for example, the FFT of a 1024-sample frame has bins \SI{46.875}{\hertz} apart. Adding 3072 zeros and calculating a 4096-point FFT reduces the spacing to about \SI{11.72}{\hertz}. This gives four times as many points on the same spectral curve. With the window and amplitude scaling held constant, the bins of the shorter FFT coincide with every fourth bin of the longer FFT.
+
+
+
+
+
+
+
+The denser grid makes it easier to read the position and height of a peak that falls between two bins. Its lobe width still depends on the observed samples and the window. Separating components that already merge into the same lobe requires changing the frame duration or the choice of window. In \texttt{01-dft\_01-zp.py}, one branch also uses a Hann window and the two spectra are normalised separately. To isolate the effect of padding, repeat the comparison with the short and long FFT applied to the same windowed frame, at the same amplitude scale.
+
+
+
+
+
+
+
+
+
+
+\corsofig[.72]{20241216/01-dft_01-zp.png}{Zero-padded frame and detail of the two frequency grids.}{i:paddingplot}
+
+\subsection{Zero-phasing: referring phase to the centre of the frame}
+
+The FFT assigns time zero to vector index $0$. In the arrangement above, that is the first sample of the frame. To refer phase to the centre, choose an odd window of $M=2L+1$ samples, centred at $u[L]$, and move that sample to index $0$ by circularly shifting the length-$N$ vector.
+
+
+
+
+
+
+In the five-sample example, the centre is $u[2]$. The samples to its right have relative times $+1$ and $+2$. Those to its left have relative times $-2$ and $-1$ and occupy indices $6$ and $7$ in the circular indexing of the length-$8$ FFT:
+
+
+
+
+\[
+\bigl[
+\underbrace{u[2]}_{n=0},\,
+u[3],\,u[4],\,
+0,\,0,\,0,\,
+u[0],\,u[1]
+\bigr].
+\]
+The zeros fill the space between the positive-time and negative-time portions. In the course materials, this arrangement is obtained by first centring the frame in the longer vector and then swapping its halves, as in \texttt{03-dft\_03-zero\_phase\_windowing.py}.
+
+
+
+
+
+\corsofig[.51]{20241216/TR_I_TdS_Whiteboard_20241216.png}{Inner window, FFT vector, and zero-phase layout in the instructor's diagrams.}{i:lavagna-fase}
+
+\paragraph{What changes in the spectrum.}
+For a length-$N$ DFT, circularly shifting the vector to the left by $L$ samples multiplies bin $k$ by $e^{+j2\pi kL/N}$. This factor has unit magnitude, so the magnitudes remain identical and the phase acquires a term linear in $k$. The shift compensates for the phase term due to the distance between the window centre and the original FFT origin.
+
+
+
+
+
+
+
+The term \emph{zero phase} refers to the window alignment. A real, symmetric window centred at the origin has a real spectral response, with phase $0$ or $\pi$ depending on its sign. The windowed frame retains its own phase, now measured relative to its centre. In the lesson plots, \texttt{np.angle} extracts phase and \texttt{np.unwrap} makes its variation easier to follow across jumps of $2\pi$. Even after unwrapping, interpret values near spectral zeros with care.
+
+
+
+
+
+
+
+
+
+\par\penalty-120\vspace{1.8em}
+\lesson{20 January 2025}{Reading an STFT and setting up the model}
+\label{i:stft}
+
+An STFT preserves the sequence of local spectra. For an inner window $w[n]$ of length $M$, hop $H$, and FFT length $N\geq M$, one convention for uncentred frames is
+\[
+ X_m[k]=\sum_{n=0}^{M-1} x[mH+n]\,w[n]\,e^{-j2\pi kn/N}.
+\]
+Depending on the application, a frame can be associated with its start or with its centre $(mH+(M-1)/2)/f_s$. The bins are $f_s/N$ apart and the frames $H/f_s$ apart. The complex result gives access to phase, while the spectrogram uses magnitude or power. Defining the axes before plotting keeps matrix indices and physical quantities distinct.
+
+\subsection{Spectrogram and \emph{waterfall}}
+
+The \texttt{gurgle.wav} example uses an inner window of 1023 samples, a 4096-point FFT, and an integer hop of approximately one quarter of the inner window. The spectrogram listing shows frame indices horizontally and bin indices vertically. Logarithmic colour normalisation makes weaker components easier to see. The \emph{waterfall} represents the same information as a three-dimensional surface. The two-dimensional view makes transients and trajectories easier to compare. The three-dimensional view makes the shape of the spectral peaks more apparent in local regions.
+
+\par\addvspace{10pt}
+\noindent\begin{minipage}{\linewidth}
+	\centering
+	\captionsetup{type=figure}
+	
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{materiali-I/20250120/01-stft_01_spec.png}
+		\caption{Spectrogram. The axes show frame and bin indices.}
+		\label{i:spettrogramma}
+	\end{subfigure}\hfill
+	\begin{subfigure}[t]{0.48\linewidth}
+		\centering
+		\includegraphics[width=\linewidth]{materiali-I/20250120/02-stft_02_wfp.png}
+		\caption{Three-dimensional representation as a time--frequency surface.}
+		\label{i:waterfall}
+	\end{subfigure}
+	
+	\caption{Two representations of the STFT of \texttt{gurgle.wav} from the lesson materials.}
+	\label{i:stft-viste}
+\end{minipage}
+\par\addvspace{9pt}
+
+Behind the plot is a loop that extracts a frame, applies \texttt{zpfft}, and stores the magnitudes in a row of the matrix. Using \texttt{stft.T} for the plot swaps the axes so that a column in the image corresponds to a point in time.
+
+\corsocode[firstline=22,lastline=38]{20250120/01-stft_01_spec.py}
+
+\subsection{Peaks, subtraction, and the residual}
+
+A first model extracts the significant maxima in each frame, estimates their frequencies and amplitudes, and retains phase when needed to reconstruct a partial. Linking these maxima over time produces trajectories for additive resynthesis. Subtracting the resynthesised component after alignment and level matching leaves the residual $r[n]=x[n]-\hat x_{\mathrm{sin}}[n]$. It contains noise, transients, and anything captured only incompletely by the sinusoidal model.
+
+The materials also suggest reducing the detail of the residual's FFT representation and viewing its magnitude in the \emph{waterfall}. Aggregating spectral regions can produce an economical envelope for resynthesis, for example as a filter for a noise excitation. Spectral subtraction requires consistent complex coefficients and a convention for resynthesising overlapping frames. Subtracting magnitudes alone can estimate an envelope, a quantity distinct from a sample-by-sample residual.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{27 January 2025}{From the prototype to the SMSLAT library}
+
+The work so far includes several recurring operations: reading a sound, extracting frames, taking the FFT, and identifying maxima. Putting them in a library lets us change the experiment while retaining the same core computation. The materials use \texttt{Sound} for the recording and sampling data, \texttt{Stft} for the short-time representation, \texttt{Peak} for an estimated maximum, and \texttt{PeakTracker} for linking peaks over time. The separation also helps with testing, since a single frame can be checked before decisions are made across successive frames.
+
+\subsection{From PARSHL to spectral modelling}
+
+The early \href{https://ccrma.stanford.edu/~jos/parshl/}{PARSHL system by Julius O. Smith III and Xavier Serra} uses the STFT and tracks frequency, amplitude, and phase for additive analysis of sounds, including inharmonic ones. \emph{Spectral Modeling Synthesis} (SMS) distinguishes a deterministic component, approximated by time-varying sinusoids, and a stochastic component, estimated from the residual. \href{https://gitlab.com/SMELAT/smslat}{SMSLAT} implements these ideas in the Python library used for the teaching experiments.
+
+\subsection{From a local maximum to a trajectory}
+
+The lesson diagram places two views side by side. In an individual spectrum, look for maxima above the threshold. If a maximum falls between bins, its neighbours can help estimate the position more precisely. In the time--frequency view, follow peaks from one frame to the next. A list of local measurements thus becomes a description of a partial's lifetime.
+
+% \corsofig[.55]{20250127/whiteboard_TdS_TR_I_20250127.png}{Rilevamento dei massimi e loro proiezione nel tempo. Lavagna del 27 gennaio.}{i:lavagna-picchi}
+
+The model addresses a different question from the one posed by a known synthetic waveform. At each instant, determine how many components can be distinguished, estimate their parameters, and decide which belong to the same evolving partial. The next lessons consider interpolation, selection, and continuity separately.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{3 February 2025}{Peak detection and parabolic interpolation}
+\label{i:parabola}
+
+A partial's frequency can fall between two bins. The discrete maximum provides a starting point, and the values on either side indicate where the vertex lies relative to the bin. The lesson formalises this observation by interpolating near the maximum.
+
+\subsection{Estimating frequency and amplitude}
+
+Let $k_0$ be the index of the local maximum and $y_{-1}$, $y_0$, and $y_{+1}$ the values in three consecutive bins. Fit $p(u)=au^2+bu+c$ to the points $u=-1,0,1$. Setting $p'(u)=0$ and using bin spacing $\Delta f=f_s/N$ gives
+\[
+  \delta=\frac{y_{-1}-y_{+1}}
+               {2(y_{-1}-2y_0+y_{+1})},\qquad
+  \hat f=(k_0+\delta)\Delta f,\qquad
+  \hat y=y_0-\frac{y_{-1}-y_{+1}}{4}\,\delta .
+\]
+The formulas assume negative curvature and a nonzero denominator. They apply on the scale chosen for the values, whether linear or logarithmic. When interpolating in decibels, $\hat y$ is also in decibels and must be converted back if synthesis requires linear amplitude. Accuracy depends on the window, padding, noise, component separation, and the actual shape of the lobe.
+
+The course listing solves a system in hertz. Given frequencies of 1489, 1500, and \SI{1511}{\hertz}, with values of 60, 100, and 12, it finds a maximum of $102.25$ at \SI{1497.9375}{\hertz}. The estimate shifts towards the higher neighbour and exceeds the maximum measured on the grid, as Figure~\ref{i:vertice} shows.
+
+\corsofig[.73]{20250203/01-par_interp.png}{The three sampled values and the vertex of the interpolating parabola.}{i:vertice}
+
+\corsocode[firstline=4,lastline=38]{20250203/01-par_interp.py}
+
+\subsection{From the numerical example to a recording}
+
+In the analysis of \texttt{gurgle.wav}, select a frame, calculate its spectrum, and overlay the positions returned by \texttt{peak\_detect}. For a meaningful comparison, the bins and peaks must share a frequency axis and the plotted amplitudes must share a reference. Phase can be estimated from the lobe near the maximum and referred to the chosen analysis centre. If interpolating between bins, deal with the discontinuity between $-\pi$ and $\pi$ before combining angles. A local maximum may also come from a sidelobe or from noise. The next session introduces criteria for rejecting these candidates.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{10 February 2025}{Thresholds and removal of spurious peaks}
+\label{i:soglie}
+
+Two decisions govern the cleanup of the peak list. The first sets a minimum level. The second assesses the separation between nearby maxima, since strong components and finite windows can produce lobes that the algorithm recognises as additional peaks.
+
+\subsection{Constant and frequency-dependent thresholds}
+
+With a constant threshold, each maximum is compared against the same level. For \texttt{gurgle.wav}, the value is \SI{-55}{\decibel} on the scale used by the script. Raising it loses weaker partials, while lowering it also adds candidates from the spectral floor. If useful content falls with frequency, a threshold following that trend may be preferable. The second listing passes the endpoints $(-30,-80)$ in dB to \texttt{peak\_detect} and shows the \texttt{Expon} function used to plot the threshold.
+
+\corsofig[.83]{20250210/02-expon_thresh_peak_detect.png}{Maxima detected in \texttt{gurgle.wav}, with a frequency-dependent threshold and a comparison before and after cleanup.}{i:sogliavariabile}
+
+\subsection{Window-dependent cleanup}
+
+The two scripts compare direct detection with the \texttt{clean=True} option. The cleanup version also receives the window type and the spacing associated with the inner analysis length. The bin spacing in the plot is $f_s/N$, whereas the lobe shape comes from the $M$ windowed samples. Too broad an exclusion rule can suppress two distinct partials. Too narrow a rule lets through maxima close to the lobe of a strong component.
+
+\corsocode[firstline=15,lastline=37]{20250210/01-clean_peak_detect.py}
+
+Begin with an isolated sinusoid, then test two sinusoids of different levels and known separation. A peak list is more informative when it shows which components survive a change of threshold or window. With a recording, repeating the analysis in several regions helps identify parameters that also work for quieter moments and attacks.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{17 February 2025}{Tracking partials over time}
+\label{i:tracking}
+
+Once peaks have been measured in a frame, look for matches in adjacent frames. A trajectory can start, continue, or end. Always linking the nearest maximum gives acceptable results for an isolated tone. Nearby partials, crossings, and noisy regions call for stricter criteria and a listening check.
+
+\subsection{Tracks, segments, and tolerance}
+
+On the lesson whiteboard, a \texttt{Peak} is a point in the time--frequency plane. A \texttt{PeakTrack} organises peaks into a frequency-continuous trajectory, and a \texttt{PeakSegment} represents a usable portion. The \texttt{PeakTracker} coordinates the analysis. Adjacent columns are $H/f_s$ seconds apart. A matching strategy accepts a continuation if the difference between the last frequency in the track and the candidate is within tolerance. Expressing the tolerance $s$ in semitones gives
+\[
+  |12\log_2(f_2/f_1)|\leq s .
+\]
+A relative tolerance like this increases in hertz as frequency rises. A narrow tolerance can easily break moving trajectories. A wide one can link distinct partials. Interpret the parameter together with the hop and the expected rate of change of the components.
+
+\corsofig[.70]{20250217/whiteboard_TdS_TR_I_20250217.png}{Peaks, tracks, segments, and hop size in the instructor's diagram.}{i:lavagna-tracce}
+
+\subsection{From a synthetic test to \texttt{gurgle.wav}}
+
+The materials begin with a bin-centred sinusoid and then sum two sinusoids at about \SI{1000}{\hertz} and \SI{1618}{\hertz}. In both cases the number and position of the expected tracks are known. With \texttt{gurgle.wav}, tracking uses a variable threshold and different tolerances can be compared. The examples show both the whole positive-frequency range and a zoom below \SI{2000}{\hertz}. The low-frequency detail makes short segments, frequency fluctuations, and breaks easier to distinguish.
+
+\corsofig[.83]{20250217/04-peak_detect_rws-02.png}{Tracks overlaid on the spectrogram of \texttt{gurgle.wav}. Detail up to \SI{2000}{\hertz}.}{i:tracce-gurgle}
+
+\subsection{From analysis to the synthesis engine}
+
+The data prepared for resynthesis contain at least times, frequencies, and levels for each segment. They can be checked offline in Python, used to drive a bank of oscillators in Pure Data, or translated into score events in Csound. Frequency and amplitude are interpolated between successive points. To maintain continuous oscillator phase, integrate the instantaneous frequency across the segment. Initial phase and the handling of segment edges have their greatest effect on attacks and overlaps.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{10 March 2025}{From tracks to resynthesis in Csound}
+\label{i:resintesi}
+
+The lesson returns to \texttt{gurgle.wav} and introduces a minimum duration. In one experiment, the tracker uses $0.1$ seconds, a threshold varying from $-40$ to \SI{-80}{\decibel}, and a tolerance of $0.125$ semitones. Excluding short segments simplifies resynthesis and may also remove components essential to a transient. The score-generating script uses $0.01$ seconds and a threshold endpoint of \SI{-90}{\decibel}. The two configurations can be compared as choices of representation.
+
+\subsection{Examining a trajectory in detail}
+
+The spectrogram shows many trajectories at once. The \texttt{02-peak\_tracking.py} listing periodically selects a trajectory and plots its frequency and amplitude separately. The upper plot is centred on the mean frequency and spans one semitone on each side. At this scale it is possible to see drifts, track swaps, or brief fluctuations compressed in the overview. The listing uses a Blackman window for this experiment.
+
+\corsofig[.72]{20250310/02-peak_tracking.png}{Frequency and amplitude of a single segment extracted from the analysed sound.}{i:segmento}
+
+\subsection{Writing the score for the sound}
+
+\texttt{Csounder} receives the STFT object and tracking parameters. The listing compares the lowest track frequency with that of the segments that passed selection, retrieves the score with \texttt{cs.score()}, and writes it to \texttt{rw.sco}. The score supplies times, durations, and control data. The orchestra interprets these data as partials to resynthesise. The documented experiment concerns the component reconstructed from the tracks. The residual discussed in Lesson~\ref{i:stft} offers a way to measure and, in a second pass, recover what is missing.
+
+\corsocode[firstline=22]{20250310/03-csound_resyn.py}
+
+\subsection{From the score to the orchestra}
+
+The \texttt{02-peak\_tracking.py} experiment displays trajectories calculated with a Blackman window. In \texttt{03-csound\_resyn.py}, \texttt{sin\_stft} is also created with Blackman, but is unused. The call to \texttt{Csounder} receives \texttt{rw\_stft}, constructed without specifying \texttt{win}, so the class default applies. The two steps are therefore separate experiments.
+
+The following orchestra makes the resynthesis principle explicit through a controlled example. In this teaching score, $p_2$ is the start time, $p_3$ the duration, $p_4$ and $p_5$ the endpoints of the trajectory in hertz, $p_6$ the linear peak amplitude, and $p_7$ the initial phase in cycles. This field convention belongs to the example. To interpret a score exported from another program, map its fields to the orchestra's actual parameters.
+
+\begin{lstlisting}[language={},basicstyle=\ttfamily\footnotesize]
+	instr parziale
+	aFreq linseg p4, p3, p5
+	aAmp linseg 0, 0.02, p6, p3 - 0.06, p6, 0.04, 0
+	aParziale poscil aAmp, aFreq, -1, p7
+	out aParziale
+	endin
+	i "parziale" 0 1 220 330 0.45 0
+	i "parziale" 0 1 440 660 0.18 0
+\end{lstlisting}
+
+\texttt{linseg} interpolates frequency and amplitude. During the event, \texttt{poscil} advances phase by an amount determined by the instantaneous frequency. For a continuous glissando, using one oscillator per trajectory avoids resetting the phase at each control point. The envelope rises over \SI{20}{\milli\second} and falls over the last \SI{40}{\milli\second}. The two events sum to form the resynthesis. See the manuals for \href{https://csound.com/docs/manual/linseg.html}{\texttt{linseg}} and \href{https://csound.com/docs/manual/poscil.html}{\texttt{poscil}}.
+
+\paragraph{Measured comparison.}
+The reference signal contains the same two glissandi plus a noise transient lasting \SI{35}{\milli\second}. Rendering in Csound 6.18 produces the two glissandi. After sample-by-sample subtraction, the residual RMS is $0.0401$ in the first \SI{35}{\milli\second} and $0.00158$ between \SI{150}{\milli\second} and \SI{850}{\milli\second}, on a linear scale relative to unit full scale. In the plot, the energy missing from the resynthesis is concentrated mainly in the attack. The small residual in the sustain includes numerical differences between the generators. The WAV files and Csound project are in the accompanying materials.
+
+The comparison is more informative if the recording and resynthesis share a time reference and have comparable levels. First listen for timbral identity and the shape of the attack, then isolate the differences. Listening may indicate whether to adjust the window, threshold, tolerance, minimum duration, or orchestra behaviour. The orchestra review returns in Lesson~\ref{ii:riavvio} of the second year.
+
+\begin{comment}
+	
+\par\penalty-120\vspace{1.8em}
+\lesson{17 marzo 2025}{Riepilogo e preparazione alla prova}
+
+Per l'ultimo incontro i materiali registrano una prova simulata d'esame e rinviano all'elenco degli argomenti trattati. Il percorso qui proposto usa quell'elenco come traccia di ripasso. Per esercitarsi, si può motivare una catena di analisi e verificare il risultato ascoltandolo.
+
+\subsection{Ricostruire il percorso a partire da un suono}
+
+\begin{enumerate}
+  \item \textbf{Descrivere il materiale.} Ascoltare un estratto, stabilire se contiene regioni periodiche e transitorie, individuare componenti armoniche o inarmoniche e annotare frequenza di campionamento e scala di ampiezza.
+  \item \textbf{Progettare l'analisi.} Scegliere la durata effettiva, la finestra, la lunghezza della FFT e il passo. Calcolare separatamente la durata del frame $M/f_s$, la spaziatura dei bin $f_s/N$ e l'intervallo $H/f_s$ fra due misure successive.
+  \item \textbf{Leggere la rappresentazione.} Passare dalla forma d'onda allo spettrogramma e tornare a un singolo frame. In quel frame spiegare dove cadono i lobi, come si misura la fase e che cosa cambia passando dalla magnitudine lineare ai decibel.
+  \item \textbf{Stimare e seguire le parziali.} Individuare i massimi sopra soglia, interpolarne la posizione, rimuovere i candidati spuri e stabilire una tolleranza e una durata minima per le tracce.
+  \item \textbf{Ricostruire e ascoltare.} Usare le traiettorie per la risintesi, confrontare attacco e sostegno con l'originale e, ove previsto, isolare il residuo.
+\end{enumerate}
+
+\subsection{Domande per la prova di ascolto e calcolo}
+
+\paragraph{Risoluzione e griglia.}
+Con $f_s=\SI{48000}{\hertz}$, $M=1023$, $N=4096$ e $H=256$, la durata del frame è circa \SI{21.31}{\milli\second}, la distanza fra bin \SI{11.72}{\hertz} e il passo temporale \SI{5.33}{\milli\second}. Raddoppiare $N$ dimezza la distanza fra bin, mentre durata e passo rimangono gli stessi. Su un grafico, la stima di un picco isolato può migliorare senza che i lobi di due parziali vicine si separino.
+
+\paragraph{Rilevamento e tracciamento.}
+Un attacco breve può alzare il livello di molti bin contemporaneamente. Un rilevatore di picchi descrive massimi locali, mentre una stima di altezza cerca una fondamentale compatibile con le componenti osservate. Se alcune componenti sono inarmoniche o la fondamentale è debole, conviene confrontare il risultato con lo spettrogramma e con l'ascolto. La continuità delle parziali va valutata a parte, perché una sola traiettoria interrotta può produrre più segmenti.
+
+\paragraph{Risposta del modello.}
+Se la risintesi conserva l'altezza ma perde la grana, controllare sia le traiettorie scartate sia il residuo. Se una parte stabile cambia timbro, controllare le ampiezze relative, la compensazione della finestra e la continuità fase--frequenza. Spiegare sempre quale intervento sull'analisi si riflette in quale differenza all'ascolto.
+
+\end{comment}
+
+\annualita{Computer Music II}{2025--2026}{Audio descriptors, neural networks, and DSP programming}{From spectral and cepstral measurements to machine-learning examples. The second half of the course uses Faust to build filters, delays, and an eight-channel spatialisation model.}{Computer Music II}
+
+\lesson{3 November 2025}{From signals to descriptors}
+\thispagestyle{plain}
+
+The course resumes with the spectral trajectories used for \hyperref[i:resintesi]{resynthesis in the first year}. From there it moves to more compact representations of sound, studies how to use them to train neural networks, and explores building audio processors in Faust. The course tools and examples are collected in the \href{https://gitlab.com/SMELAT}{SMELAT repository}.
+
+\subsection{Measuring properties of sound}
+
+An \emph{audio descriptor}, or \emph{feature}, is a number or vector that summarises a property of the signal. The choice depends on the question. To compare the brightness of two sounds, start with the spectral centroid. A time series of descriptors can also track a timbre's evolution or control a synthesis process in real time.
+
+\begin{description}
+  \item[Time-domain measures.] For a real frame of $N$ samples, the discrete energy is $E=\sum_{n=0}^{N-1}x[n]^2$. The average power of the frame is obtained by dividing by $N$. Another measure is the \emph{zero-crossing rate} (ZCR):
+  \[
+    \mathrm{ZCR}=\frac{1}{N-1}\sum_{n=1}^{N-1}
+       \mathbf{1}_{\{\operatorname{sgn}x[n]\ne\operatorname{sgn}x[n-1]\}}.
+  \]
+  This is the fraction of successive sample pairs in which the sign changes, with a convention for samples equal to zero. A high value can accompany noise or high-frequency tonal components.
+  \item[Spectral measures.] The centroid summarises the position of the magnitudes along the frequency axis. Spectral \emph{spread} measures dispersion around the centroid, while \emph{flatness}, kurtosis, and harmonicity indices describe other aspects of spectral shape. \emph{Peak tracking} retains frequency and amplitude estimates for individual components.
+  \item[Perceptual and musical estimates.] Perceived pitch, loudness, and musical tempo require a model or estimation algorithm. Timbre is multidimensional, so it usually helps to compare several measures together.
+\end{description}
+
+\subsection{Attack, spectral flux, and stationarity}
+
+An \href{https://it.wikipedia.org/wiki/Onset_(audio)}{\emph{onset}} is the instant a sound event begins. The attack is the initial phase that follows. In a drum hit, both the onset and the transient are recognisable. In legato, a new note may be marked chiefly by a change in pitch or timbre. A rise in level alone is therefore an insufficient cue for much music.
+
+One possible detector uses \textbf{spectral flux}. Let $X_m[k]$ be the STFT at frame $m$ and bin $k$. One variant is
+\[
+  \mathrm{SF}[m]=\sum_k\bigl(|X_m[k]|-|X_{m-1}[k]|\bigr)^2 .
+\]
+A peak in the flux indicates a marked change between two frames. To emphasise attacks, sum only increases in magnitude and find peaks in the resulting curve. Other methods use phase, energy, pitch changes, or patterns learned by a neural network. The choice depends on the kinds of events to detect.
+
+A drum provides a good example of a locally nonstationary signal around each hit. A sustained note has a relatively stable spectrum after the attack and before the release. Flux measures changes between short-time spectra and also depends on the window, hop, and level. \textbf{Time invariance} is a property of the system processing the signal. If $\mathcal{S}\{x(t)\}=y(t)$, a time-invariant system satisfies
+\[
+ \mathcal{S}\{x(t-t_0)\}=y(t-t_0).
+\]
+A linear filter with fixed coefficients is linear and time invariant (LTI) and can process a changing musical signal. A filter whose coefficients follow external modulation is an example of a time-varying system.
+
+\subsection{Spectral fusion and formants}
+
+\emph{Spectral fusion} is the perceptual grouping by which several components seem to belong to the same source. Harmonicity, simultaneous onset or offset, a shared spatial location, and coherent modulation promote fusion. A series of synchronised harmonics therefore tends to be heard as a single complex sound. A slightly detuned harmonic or one with a delayed attack may emerge as a second event.
+
+In voiced speech, vocal-fold vibration provides an excitation with fundamental $f_0$ and its harmonics. The vocal tract, modelled as a resonant filter, reinforces regions of the spectral envelope. The frequencies of these resonances are called \emph{formants}. Harmonic peaks are spaced by about $f_0$, whereas formants depend on the configuration of the vocal tract. $F_1$ tends to rise as the jaw opens and the tongue lowers. $F_2$ is sensitive to the front--back position of the tongue. Higher formants contribute to the timbral profile and can help characterise the speaker.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{10 November 2025}{Course outline and resynthesis in Csound}
+\label{ii:riavvio}
+
+The second lesson sets out the work ahead. The first part of the course covers extraction of two descriptors, spectral centroid and MFCCs, and introduces neural networks. The second part turns to Faust and the implementation of audio-processing algorithms. The \href{https://gitlab.com/SMELAT}{course repository} contains the syllabus, examples, and working materials.
+
+Before turning to descriptors, the lesson returns to \texttt{gurgle.wav}, a recording previously used for resynthesis. The exercise revisits the component trajectories obtained through \emph{peak tracking} and how they are interpreted in the Csound orchestra. Listening to the recording and resynthesis in succession helps identify the features that survive representation by partials. The corrected orchestra is among the course materials.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{17 November 2025}{The spectral centroid}
+
+Two sounds can share a fundamental and distribute their harmonic magnitudes very differently. The spectral centroid gives the mean frequency of that distribution, the spectrum's centre of mass. It is an initial indicator of brightness to read alongside the shape of the spectrum and its evolution over time.
+
+\subsection{Definition and units}
+
+Let $A_m[k]=|X_m[k]|$ be the magnitude of bin $k$ in frame $m$, and let $f_k$ be the bin's nominal frequency. Over the bins under consideration, usually those in the one-sided spectrum of a real signal, the centroid is
+\[
+ C[m] = \frac{\sum_{k} f_k A_m[k]}{\sum_{k} A_m[k]}.
+\]
+The magnitudes play the role of masses in calculating a centre of mass. With only one bin of nonzero magnitude, the centroid is its frequency. A common gain scales numerator and denominator alike and leaves the measure unchanged. For $\sum_k A_m[k]=0$, the ratio is undefined, so the analysis of a recording needs a convention for silent frames. Using powers $|X_m[k]|^2$ in place of magnitudes gives a different weighting, which should be stated when comparing results.
+
+For an $N$-point DFT at sample rate $f_s$, the bin spacing is $\Delta f=f_s/N$. Bin $k$ is sampled at $k\Delta f$. When reporting the descriptor in hertz, the frequency axis must match the representation returned by the program. With \emph{zero-padding}, the spacing depends on the transform length, while effective resolution depends on the window and the observed portion of the signal.
+
+\subsection{From the frame to the centroid curve}
+
+The course listing receives an \texttt{Stft} object, which holds the data and behaviour needed to access the frames, and passes it to \texttt{centroid}. A function describes an operation. An object can hold attributes such as sample rate and expose methods such as a frame iterator. Here the iterator yields pairs \texttt{(frame, frtime)} and the result is a list of centroid--time pairs.
+
+\lstinputlisting[style=PythonPrint]{centroid.py}
+
+The code computes \texttt{binsize} from \texttt{stft.sound.sr} and \texttt{stft.large\_winsize}. In the inner loop it assigns each index the frequency $(k+\tfrac12)\Delta f$, treating each bin as an interval and taking its midpoint. For standard DFT bins this adds $\Delta f/2$ to the centroid relative to using $k\Delta f$. The listing collects products and magnitudes in separate lists and calculates the ratio with NumPy. Its \texttt{catch\_warnings} context ends before the division. In a version for routine use, handle the zero-denominator case explicitly where the ratio is calculated.
+
+Try the measure on a cymbal and a bass note, then compare attack and sustain within one sound. The centroid curve indicates when the weight shifts towards higher frequencies. \emph{Spread}, \emph{roll-off}, \emph{flatness}, and zero-crossing rate help distinguish distributions that share a centroid.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{24 November 2025}{The inverse transform and cepstrum}
+\label{lez:cepstrum}
+
+The complex spectrum can reconstruct the frame from which it was obtained. Applying the same inverse transform to a log spectrum answers a different question: how regularly do details repeat across the spectrum? The lesson compares these uses of the IFFT through resynthesis of an excerpt and analysis of an impulse train.
+
+\subsection{Reconstructing a frame}
+\thispagestyle{plain}
+
+Returning to the \hyperref[i:dft]{first-year DFT}, NumPy uses this transform pair for an $N$-sample sequence $x[n]$:
+\begin{align*}
+ X[k] &= \sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},\\
+ x[n] &= \frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{+j2\pi kn/N}.
+\end{align*}
+The DFT decomposes the frame into complex exponentials. The inverse sums their contributions, reversing the sign in the exponent and applying the factor $1/N$. FFT and IFFT are algorithms for the two operations. The phase of each bin is needed for reconstruction, as shown in Figure~\ref{fig:IDFT}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/TdS_II_20251124.png}
+    \caption{From the signal to the DFT and back to the time domain through the IDFT.}
+    \label{fig:IDFT}
+    
+\end{figure}
+
+The first listing reconstructs a frame under the conventions of the course software. It receives the complex spectrum, the sample rate, the type of analysis window, and the \emph{zero-padding} factor.
+
+\lstinputlisting[style=PythonPrint]{zpifft.py}
+
+The function calculates \texttt{ifft(spec)}, then uses \texttt{fftshift} to restore the centred sample order expected by the listing. The time axis has spacing $1/f_s$. If the spectrum is Hermitian symmetric, the result is real to within numerical error. The code keeps the real part and divides it by the scaling factor and the \texttt{zpfactor} parameter.
+
+\lstinputlisting[style=PythonPrint]{rescale_factor.py}
+
+The second listing calculates the reciprocal of the coherent gain using a reference window of $N_0=1024$ samples:
+\[
+ g_{\mathrm{window}}=\frac{N_0}{\sum_{n=0}^{N_0-1}w[n]}.
+\]
+For a rectangular window it is $1$. It compensates for amplitude scaling according to the forward transform convention. The standard IFFT returns the windowed, zero-padded frame that was passed to the FFT. A scalar correction can restore the overall level. Reconstructing the full signal from an STFT also requires the hop, suitable windows, and normalised \emph{overlap-add} of the frames.
+
+\paragraph{Windowing and spectral leakage.}
+The \hyperref[i:finestre]{windows from the first year} shape the lobe of each spectral component. A DFT followed by its inverse, with all bins intact, reconstructs the original frame. Temporal oscillations can appear when the spectrum is truncated or sharply masked. The \href{https://it.wikipedia.org/wiki/Fenomeno_di_Gibbs}{Gibbs phenomenon} helps interpret the behaviour of truncated spectral approximations near a discontinuity.
+
+\subsection{From the impulse train to the log spectrum}
+
+Let $P[k]=|X[k]|^2$ be the unnormalised power spectrum. Its logarithm reveals detail across a wide range of levels. To keep the calculation finite in the presence of zeros, use, for example, $L[k]=\log(P[k]+\varepsilon)$ with $\varepsilon>0$. Here $\log$ is the natural logarithm.
+
+In \href{https://gitlab.com/SMELAT/TR-2024-2025/-/blob/master/COME-02/Bernardini/TdS/CMI/A.A.2025-2026/20251124/04-log_power_spectrum.py}{\texttt{04-log\_power\_spectrum.py}}, a finite impulse train is windowed and transformed with \emph{zero-padding}. Figure~\ref{fig:power_spectrum} shows the signal and its spectral representations. For impulses $T_0$ seconds apart, the main spectral maxima are spaced about $1/T_0$ hertz apart. The train duration and window determine how narrow the maxima are.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/04-log_power_spectrum.png}
+    \caption{Impulse train and the steps from FFT to log power spectrum.}
+    \label{fig:power_spectrum}
+    
+\end{figure}
+
+\subsection{The power cepstrum}
+
+The \emph{power cepstrum} reveals repetition of spectral maxima by taking the inverse transform of the log power spectrum:
+\[
+ C_p[q] = \left|\operatorname{IFFT}\{\log(|X[k]|^2+\varepsilon)\}[q]\right|^2.
+\]
+The index $q$ is expressed in quefrency samples. The coordinate $\tau=q/f_s$ has units of time and describes periodicity along frequency. Harmonics $100$~Hz apart can produce a peak around $10$~ms. This peak is a candidate period estimate and should be sought in a range consistent with the expected fundamentals.
+
+\lstinputlisting[style=PythonPrint]{power_cepstrum (1).py}
+
+The script applies an inner window of length \texttt{win}, extends the frame to length \texttt{lwin}, computes squared magnitude, and uses $\varepsilon=10^{-12}$. For the inverse it calls \texttt{nifft}, which applies NumPy's IFFT and centres the axis. Division by the vector length is an additional scaling choice in the listing. Keep the FFT and normalisation conventions fixed when comparing values. The \texttt{nifft} call uses its default sample rate of \SI{48000}{\hertz}. With another \texttt{sr}, pass the same rate as for the forward FFT to obtain the correct axis.
+
+The second example, \href{https://gitlab.com/SMELAT/TR-2024-2025/-/blob/master/COME-02/Bernardini/TdS/CMI/A.A.2025-2026/20251124/05-cepstrum.py}{\texttt{05-cepstrum.py}}, shows the impulse train, spectrum, and two views of the cepstrum. The zoom distinguishes the low-quefrency region, associated with slow variations of the envelope, from peaks associated with the source periodicity.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/05-cepstrum.png}
+    \caption{Cepstrum of the impulse train. The zoom highlights peaks away from zero.}
+    \label{fig:cepstrum}
+    
+\end{figure}
+
+\paragraph{The zero-quefrency value.}
+Under this convention, the sample at $q=0$ before squaring equals $\tfrac1N\sum_k L[k]$, the mean of the log spectrum. It can dominate the plot and depends on the overall level. In the power cepstrum, the plotted value is the squared magnitude of the coefficient, possibly rescaled. To look for a period, examine peaks away from zero.
+
+\subsection{Real, power, and complex cepstra}
+
+In the source--filter model, $x=e*h$ gives $X=EH$. Taking the log magnitude makes the contributions additive: $\log|X|=\log|E|+\log|H|$. Under favourable conditions the filter envelope mainly occupies low quefrencies, while the harmonic structure of the source produces peaks near the fundamental period and its multiples. This separation motivates \emph{liftering}, the application of a window in the cepstral domain.
+
+The term \emph{cepstrum} is a play on \emph{spectrum}. The \textbf{real cepstrum} is $c_r=\operatorname{IFFT}\{\log|X|\}$. For a real signal, the log magnitude is even, phase is discarded, and the result is real. The \textbf{power cepstrum} uses log power and a final squaring operation. Away from the effects of regularisation, $\log|X|^2=2\log|X|$, so the scaling difference and squaring emphasise maxima relative to the starting representation.
+
+The \textbf{complex cepstrum} also retains phase information. Take the inverse of $\log|X|+j\phi_{\mathrm{unwrapped}}$, choosing a consistent phase branch and accounting for any delay term. This variant is useful in homomorphic analysis, factorisation, and \href{https://it.wikipedia.org/wiki/Deconvoluzione}{deconvolution}.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{1 December 2025}{Mel-frequency cepstral coefficients}
+\label{lez:mfcc}
+
+In the cepstrum of the impulse train we looked for a repeating pattern in the spectrum. With \emph{mel-frequency cepstral coefficients} (MFCCs), the aim is to describe a frame's spectral profile with a few numbers. A bank of mel bands replaces FFT bins uniformly spaced in hertz. The logarithm compresses the band energies and the DCT projects the result onto a set of cosines.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparison of three representations.}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Measure & Input to the final transform & Transform and output \\
+\midrule
+Real cepstrum & Log magnitude on uniform hertz bins & IFFT, real coefficients for real signals \\
+Power cepstrum & Log power on uniform hertz bins & IFFT and squared magnitude \\
+MFCCs & Log energies in mel bands & DCT-II and coefficient selection \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The mel scale and filter bank}
+
+The mel scale is an empirical parametrisation related to perceived pitch. A common approximation and its inverse are
+\[
+ m(f)=2595\log_{10}\!\left(1+\frac{f}{700}\right),
+ \qquad f(m)=700\!\left(10^{m/2595}-1\right),
+\]
+where $f$ is in hertz. The relation is approximately linear at low frequencies and tends towards a logarithmic law at high frequencies. Dividing a range into equal mel intervals produces narrower intervals in hertz at the low end and wider ones at the high end.
+
+To build $M$ triangles, choose $M+2$ points equally spaced in mels between the analysis limits. Convert them back to hertz and sample the triangles on the FFT grid. Each filter rises from zero to its centre and falls to zero at the next endpoint. Each triangle weights a set of bins, producing one energy value. The number of filters, normalisation, and frequency limits affect the result.
+
+\subsection{Extraction procedure}
+
+\begin{enumerate}
+  \item \textbf{Optional pre-emphasis.} A first-order filter $y[n]=x[n]-\alpha x[n-1]$, with $\alpha$ close to $1$, can attenuate low frequencies relative to high frequencies. The example sets $\alpha=0.97$.
+  \item \textbf{Framing and windowing.} Extract short, often overlapping frames and apply a window such as Hann or Hamming. Speech analysis commonly uses frames of a few tens of milliseconds. The example uses 512 samples at \SI{48000}{\hertz}, or about \SI{10.7}{\milli\second}.
+  \item \textbf{Spectrum and mel bank.} Calculate the one-sided power spectrum $P[k]=|X[k]|^2$, then sum its products with the triangular responses $H_m[k]$:
+  \[
+     E_m=\sum_k P[k]H_m[k],\qquad 0\leq m<M.
+  \]
+  \item \textbf{Logarithmic compression.} Form $L_m=\log(E_m+\varepsilon)$. The logarithm reduces the dynamic range, and the offset keeps the result finite for an empty band.
+  \item \textbf{DCT-II and selection.} Calculate the coefficients $C_j$ for $0\leq j<M$:
+  \[
+     C_j=\gamma_j\sum_{m=0}^{M-1}
+            L_m \cos\!\left(\frac{\pi}{M}\left(m+\tfrac12\right)j\right).
+  \]
+  The factors $\gamma_j$ depend on the normalisation convention. For an orthonormal DCT, $\gamma_0=1/\sqrt{M}$ and $\gamma_j=\sqrt{2/M}$ for $j>0$. One may retain, for example, the first 13 values of the resulting vector.
+\end{enumerate}
+
+Figure~\ref{fig:MFCC_prc}, from the work of Vreča, Pilipović, and Biasizzo, shows the sequence from the signal to the coefficients.\footnote{J. Vreča, R. Pilipović, and A. Biasizzo, «Hardware–Software Co-Design of an Audio Feature Extraction Pipeline for Machine Learning Applications», \emph{Electronics}, 13(5), 875, 2024, Fig.~1. \href{https://doi.org/10.3390/electronics13050875}{DOI 10.3390/electronics13050875}.}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{electronics-13-00875-g001.png}
+    \caption{MFCC extraction chain.}
+    \label{fig:MFCC_prc}
+    
+\end{figure}
+
+\subsection{Implementation in Python}
+
+The course listings let us follow each block of the calculation. The conversions between hertz and mels set the grid. The filter bank builds a matrix of triangular responses, and the DCT-II operates on the log energies. The scripts are available in the \href{https://gitlab.com/SMELAT/smslat/-/tree/614f001028319828a0625bc02b289ff24aa4ccfa/functions}{SMSLAT repository}.
+
+\paragraph{Conversions between hertz and mels.}
+\lstinputlisting[style=PythonPrint,linerange={1-2,15-20,22-26}]{math.py}
+
+\paragraph{Triangular filter bank.}
+\lstinputlisting[style=PythonPrint]{mel_filter_bank.py}
+
+\paragraph{Discrete cosine transform.}
+\lstinputlisting[style=PythonPrint]{dct_ii.py}
+
+\paragraph{Complete demonstration.}
+The script \href{https://gitlab.com/SMELAT/TR-2024-2025/-/blob/6cb9c852f3750be557d13543836f742f56d7be0e/COME-02/Bernardini/TdS/CMI/A.A.2025-2026/20251201/10-mfcc.py}{\texttt{10-mfcc.py}} uses a test sound produced by additive synthesis. Multiplication by the filter matrix turns each power spectrum into 26 energies. The DCT returns 26 coefficients per frame, and the slice \texttt{[:, :n\_mfcc]} keeps 13 starting at $C_0$. The program displays the signal, spectrum, band energies, log energies, and coefficients in sequence.
+
+\lstinputlisting[style=PythonPrint]{10-mfcc.py}
+
+\subsection{How to read the coefficients}
+
+Each $C_j$ is the projection of the entire log-energy profile onto the $j$th cosine basis vector. With $B$ bands and an orthonormal DCT-II, $C_0=\sqrt{B}\,\overline{L}$. In the convention used here, with bands ordered from lowest to highest, the first nonconstant basis vector is positive at the low end and negative at the high end. $C_1$ is therefore sensitive to the overall tilt. The next basis vector compares the ends with the middle, so $C_2$ is sensitive to broad curvature. At higher orders the weights oscillate faster across the bands and capture progressively finer detail.
+
+For example, if four bands have log energies $(2,2,2,2)$, the orthonormal DCT gives $C_0=4$ and all other coefficients zero by orthogonality. A formant can change several coefficients at once. The full vector varies with the number of filters, frequency limits, pre-emphasis, normalisation, and treatment of $C_0$. Keeping 13 coefficients is one option. When comparing instruments, noises, or voices, choose the number of coefficients according to the task and validation data.
+
+Neighbouring mel bands overlap and may vary together. The DCT can reduce these correlations, particularly when the profile varies slowly, but the result depends on the covariance of the data. The KLT, built from the eigenvectors of the particular covariance matrix, decorrelates by construction. Comparing the two transforms requires an explicit measure, such as the fraction of variance concentrated in the first $K$ coefficients on the same data.
+
+\subsection{Two synthetic vowels, one procedure}
+
+Generate the same fundamental, \SI{120}{\hertz}, and weight each harmonic with a sum of two Gaussian resonances. For the /a/ model, the centres are 720 and \SI{1200}{\hertz}. For the /i/ model, they are 300 and \SI{2250}{\hertz}. Both signals have the same RMS. The Hann window, hop, FFT length, and mel bank are held fixed. The first formant is higher in /a/, in keeping with the more open vocal tract. For the synthetic signals included in the project, the frame averages are as follows.
+
+\begin{center}
+	\small
+	\begin{tabular}{@{}lrrrrrr@{}}
+		\toprule
+		Model & $C_0$ & $C_1$ & $C_2$ & $C_3$ & $C_4$ & $C_5$ \\
+		\midrule
+		/a/ & $-45.86$ & $45.59$ & $-17.20$ & $-25.02$ & $-11.95$ & $1.36$ \\
+		/i/ & $-39.78$ & $39.06$ & $-10.44$ & $24.72$ & $18.56$ & $-15.56$ \\
+		\bottomrule
+	\end{tabular}
+\end{center}
+
+Changing the formants affects several indices, even at the same fundamental and RMS. The sign of $C_3$ distinguishes these examples. Repeating the experiment with broader resonances or a different bank can change the result. The same procedure applies to instruments and environmental sounds, whose envelopes can differ considerably from those of vowels.
+
+\subsection{Representation over time}
+
+Placing the vectors of consecutive frames side by side gives a map with time on one axis and coefficient order on the other (Figure~\ref{fig:mfcc_tempo-desc}). Colour represents coefficient value. The time axis indicates when each vector was measured and the vertical axis lists its components. To reproduce or compare an analysis, record at least the sample rate, window, hop, mel bank, normalisation, and treatment of $C_0$.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.98\textwidth]{images/mfcc_graph.jpg}
+	\caption{Sequence of MFCC vectors. The vertical axis gives the coefficient order.}
+	\label{fig:mfcc_tempo-desc}
+	
+\end{figure}
+
+\par\penalty-120\vspace{1.8em}
+\lesson{15 December 2025}{Neural networks I. From the perceptron to training}
+
+What must be specified for a computer to learn a function? In this lesson's exercises, we choose a model, provide examples, and define a measure of error. The parameter values are determined during training.
+
+\subsection{Historical context}
+
+Hilbert's decision problem asks whether there is a general procedure for deciding the validity of a statement in first-order logic. Gödel's incompleteness theorems concern a different question: what can be proved within a consistent formal system sufficiently expressive for arithmetic. Turing formalised the notion of an effective procedure with an abstract model of computation and showed the undecidability of problems such as the halting problem. \emph{Turing completeness} is the ability of a model to simulate universal computation under the necessary assumptions about memory and time.
+
+The reference to Shannon connects Boolean logic to circuit design and introduces information as a measurable quantity. The stored-program architecture associated with von Neumann provides the context for implementation on computers that can hold both instructions and data in memory. In machine learning, the program determines how to estimate parameters, and the examples help determine how the model behaves.
+
+\subsection{An artificial neuron}
+
+In Rosenblatt's perceptron, a weighted sum with a threshold determines assignment to one of two classes. A more general artificial neuron can be written as
+\[
+  z=\mathbf{w}^{\mathsf T}\mathbf{x}+b,\qquad
+  a=\phi(z).
+\]
+The weight vector $\mathbf{w}$ determines each input's contribution to $z$. The \emph{bias} $b$ shifts the effective threshold. The weights and bias are real parameters and can be positive or negative. The output range depends on the activation function. The analogy with biological neurons and synapses motivates the terminology. The listing implements a mathematical model of sums and transformations.
+
+\begin{description}
+  \item[Step function.] Produces a binary decision. The jump prevents ordinary backpropagation through the threshold.
+  \item[Sigmoid.] $\sigma(z)=1/(1+e^{-z})$ takes values between 0 and 1. It saturates at the extremes and is used at the output of many binary classifiers.
+  \item[Hyperbolic tangent.] Centred at zero, with output in $(-1,1)$.
+  \item[ReLU.] $\max(0,z)$ passes the positive part. \emph{Leaky ReLU} keeps a small slope on the negative side so a gradient can still pass through it.
+\end{description}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{images/act_func.png}
+    \caption{Comparison of activation functions.}
+    \label{fig:attivazione}
+    
+\end{figure}
+
+The decision boundary of one perceptron is a hyperplane. For AND on two binary inputs, a line can isolate $(1,1)$, the only positive case. For XOR, the two positive points lie at opposite corners of the square and a single line cannot separate them from the other two.
+
+\subsection{Combining several layers}
+
+A $2\to4\to1$ network receives two values, combines them in four hidden units, and returns a scalar. In each dense layer a matrix--vector product applies all the layer's weights, as in Figure~\ref{fig:nnmult}. The products are interleaved with activations. A composition of affine transforms alone would still be affine. Nonlinear activations allow the hidden layers to build decision regions suited to problems such as XOR.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/nnmult.png}
+    \caption{Example of a dense network with three inputs, four hidden units, and two outputs.}
+    \label{fig:nnmult}
+    
+\end{figure}
+
+\subsection{Calculating and using the gradient}
+
+In supervised learning, the prediction $\hat y$ and target $y$ determine a loss $\mathcal{L}(\hat y,y)$. Mean squared error is one option. The \emph{forward pass} produces the predictions. The \emph{backward pass} applies the chain rule to obtain derivatives of the loss with respect to the parameters. The optimiser uses them to update the parameters. For gradient descent with step size $\eta$:
+\[
+  w_i \gets w_i - \eta\,\frac{\partial \mathcal L}{\partial w_i}.
+\]
+An epoch is one pass through the entire training set. Updates within an epoch depend on how the examples are grouped. Loss and accuracy can be tracked during training, and separate examples can be used to assess generalisation.
+
+\paragraph{Models and resources.}
+The discussion of language models touched on the relationship between language processing, biological intelligence, and computational cost. The biological analogy applies to a few elements of the model. Biology, cognitive functions, and energy cost require separate measures. In artificial models, cost depends on architecture, hardware, data, and how the model is run.
+
+\subsection{Three steps in Python}
+
+\subsubsection{A single unit}
+The first exercise implements a sigmoid unit in NumPy. Its update function constructs the gradient from squared error and the sigmoid derivative.
+
+\lstinputlisting[style=PythonPrint]{Step1.py}
+
+\subsubsection{The layer as a reusable component}
+The second listing defines a \texttt{Layer} class. The object holds the weights, bias, and activation and reuses values from the forward pass to calculate layer gradients.
+
+\lstinputlisting[style=PythonPrint]{Step2.py}
+
+\subsubsection{A complete network}
+The third listing connects the layers, runs the forward pass in connection order, and traverses the same layers in reverse for backpropagation. The $2\to4\to1$ example shows the interaction between the hidden layer, activation, and squared loss.
+
+\lstinputlisting[style=PythonPrint]{Step3.py}
+
+\par\penalty-120\vspace{1.8em}
+\lesson{12 January 2026}{Neural networks II. XOR and learned representations}
+\label{ii:parlante}
+
+XOR provides four examples and a result that is easy to check. The network must assign the positive class to $(0,1)$ and $(1,0)$ and the negative class to $(0,0)$ and $(1,1)$. The hidden units build intermediate transformations from which the final layer can combine several decision boundaries.
+
+\subsection{From the forward pass to backpropagation}
+
+Let $\mathbf a^{(0)}=\mathbf x$. For each layer $\ell$, calculate
+\[
+  \mathbf z^{(\ell)}=\mathbf W^{(\ell)}\mathbf a^{(\ell-1)}+\mathbf b^{(\ell)},
+  \qquad
+  \mathbf a^{(\ell)}=\phi_\ell\bigl(\mathbf z^{(\ell)}\bigr).
+\]
+Backpropagation reuses the gradient at the output of one layer to obtain the gradient of the previous layer. For elementwise activations, if $\boldsymbol{\delta}^{(\ell+1)}$ is the gradient with respect to $\mathbf z^{(\ell+1)}$, then
+\[
+  \boldsymbol{\delta}^{(\ell)}
+   = \left(\mathbf W^{(\ell+1)\mathsf T}\boldsymbol{\delta}^{(\ell+1)}\right)
+     \odot \phi_\ell'\bigl(\mathbf z^{(\ell)}\bigr),
+\]
+where $\odot$ denotes elementwise multiplication. The next step is the update $\boldsymbol\theta\gets\boldsymbol\theta-\eta\nabla_{\boldsymbol\theta}\mathcal L$. Too large a step can cause oscillation or divergence, while too small a step slows learning.
+
+Sigmoid and hyperbolic tangent have small derivatives in their saturation regions. In a deep network, repeated multiplication by derivatives can attenuate the gradient reaching the early layers. The ReLU derivative is $1$ on the positive branch and zero on the negative branch. Interpret a training curve in light of the activation, initialisation, and step size together.
+
+\subsection{Demonstration and exercises}
+
+The listing for XOR builds on the classes developed in the course and uses \emph{binary cross-entropy} (BCE). For one example with label $y\in\{0,1\}$ and predicted probability $p$, the loss is
+\[
+  \mathcal L_{\mathrm{BCE}}=-y\log p-(1-y)\log(1-p).
+\]
+To study the network's behaviour, inspect its four predictions, compare activations, and observe the loss over the epochs. With such a small dataset, initialisation can substantially affect an individual run.
+
+\lstinputlisting[style=PythonPrint]{16_rete_neurale_xor.py}
+
+The exercises vary the data, architecture, activations, and objective. Changing one element at a time helps relate the observed difference to the corresponding choice. The listing provides the exercises and the places to investigate in the code.
+
+\lstinputlisting[style=PythonPrint]{19_esercitazioni.py}
+
+\subsection{From audio descriptors to internal representations}
+
+A network can take hand-designed descriptors such as MFCCs or a representation closer to the signal, such as a spectrogram. In the first case, feature extraction is explicit. In the second, the network's internal transformations learn from the data and objective which structures to retain. An intermediate vector $\mathbf z$ can serve as a latent representation for comparing examples. The properties that emerge depend on architecture, training, and task.
+
+In speaker recognition, collect labelled voice samples and calculate features such as fundamental pitch and MFCCs. Apply the same transform to recordings used for training and those encountered at inference. Figure~\ref{fig:classmfcc} shows one such workflow. It uses a $k$-nearest neighbours (KNN) classifier, and the same feature-extraction and inference workflow can feed a neural model.\footnote{MathWorks, \href{https://www.mathworks.com/help/audio/ug/speaker-identification-using-pitch-and-mfcc.html}{\emph{Speaker Identification Using Pitch and MFCC}}, Audio Toolbox documentation.} Assess generalisation on recordings separate from those used for training.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.94\textwidth]{SpeakerIdentificationUsingPitchAndMFCCExample_01.png}
+    \caption{Speaker identification using pitch descriptors and MFCCs.}
+    \label{fig:classmfcc}
+    
+\end{figure}
+
+\par\penalty-120\vspace{1.8em}
+\lesson{19 January 2026}{Faust. From block diagrams to a DSP program}
+
+Faust (\emph{Functional Audio Stream}) is a language for audio synthesis and processing. Its syntax describes DSP blocks and their connections. The compiler translates that description into code for the selected target. A project can, for example, generate C++ that a target architecture integrates into a standalone application, plug-in, or music environment. Targets such as WebAssembly are also available. The architectures handle interaction with the host, I/O, and the presentation of controls, while the DSP description can be reused.
+
+\subsection{\texttt{process} and block diagram algebra}
+
+The entry point of a program is \texttt{process}. A block with $N$ inputs and $M$ outputs transforms $N$ streams of samples into $M$ streams. A standalone oscillator has zero audio inputs and one output. A mono gain has one input and one output. The compiler infers arity from the composition of the blocks and can generate the corresponding diagram.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{Faust-simple-block-diagrams.jpg}
+    \caption{Examples of block diagram composition in Faust.}
+    \label{fig:example_image}
+    
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Composition operators in Faust.}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Syntax & Operation & Connection \\
+\midrule
+\texttt{\_} & Identity & Passes the input signal to the output. \\
+\texttt{A : B} & Sequential & Sends each output of A to the corresponding input of B. \\
+\texttt{A , B} & Parallel & Places the inputs and outputs of the two blocks side by side. \\
+\texttt{A <: B} & Split & Replicates the outputs of A according to the arity of B. \\
+\texttt{A >: B} & Merge & Sums groups of A's outputs into B's inputs. \\
+\texttt{A \textasciitilde{} B} & Recursive & Feeds signals back through an implicit one-sample delay. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The composition can be read like a patch. Delays, recursion, and writable tables allow systems with memory. A one-sample delay makes the signal's past observable without requiring an imperative loop to advance time. Constructs such as \texttt{par} and \texttt{seq} expand repeated blocks. Local definitions, written as \texttt{expression with \{ \dots \}}, collect the details of a module where they are needed.
+
+\subsection{Libraries and interface}
+
+\texttt{import("stdfaust.lib")} gives access to the standard libraries through prefixes. Those used in the course include \texttt{no} for noise generators, \texttt{os} for oscillators, \texttt{fi} for filters, \texttt{de} for delays, \texttt{ma} for mathematical functions, and \texttt{ef} for effects. Reusing these blocks and the composition algebra makes it possible to move from one filter to a bank or a multichannel processor while reading the signal flow in the same way.
+
+The primitives \texttt{hslider}, \texttt{vslider}, \texttt{nentry}, \texttt{button}, and \texttt{checkbox} provide values that can be controlled from the interface. A slider specifies a label, initial value, minimum, maximum, and step. \texttt{vgroup} places several controls in a vertical group. The \href{https://faustdoc.grame.fr/manual/syntax/}{Faust documentation} describes the primitives' arities, constructs, and constraints.
+
+\subsection{A controllable oscillator}
+
+The listing contains \texttt{declare} metadata, the standard-library import, two controls, and the \texttt{process} block.
+
+\lstinputlisting[style=FaustPrint]{untitled4.dsp}
+
+The volume ranges from \SI{-96}{\decibel} to \SI{0}{\decibel} in \SI{0.1}{\decibel} steps, with the upper limit as its initial value. \texttt{ba.db2linear} converts decibels to an amplitude multiplier and \texttt{si.smoo} smooths gain changes to reduce clicks. The frequency control starts at \SI{1000}{\hertz}, with a \SI{1}{\hertz} step and a range from 20 to \SI{24000}{\hertz}. The upper limit equals Nyquist at \SI{48000}{\hertz} and should be adapted to the sample rate at which the DSP runs.
+
+The expression \texttt{os.osc(freq) * vol} produces the sinusoid and scales its amplitude. Look first at the diagram of the oscillator alone, then at the complete listing's diagram to identify the control branch and where it controls the audio output.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{2 February 2026}{The channel vocoder}
+
+The vocoder originated in telephony in the 1930s to represent speech with a small set of parameters for transmission and resynthesis. In music, the principle becomes a tool for timbral transformation. Vocal articulation can be applied to another excitation, such as a synthesiser chord or noise.
+
+\subsection{Analysis and resynthesis}
+
+The \textbf{modulator} $x[n]$, often a voice, feeds a band-pass bank. In channel $i$, the filter $h_i$ extracts $x_i[n]=(h_i*x)[n]$. An \emph{envelope follower}, for example a rectifier followed by a low-pass filter, estimates the envelope $e_i[n]$. Its time constant sets how quickly changes in the modulator reach the synthesis.
+
+In parallel, filter the \textbf{carrier} $c[n]$ with a corresponding bank. If $c_i[n]=(h_i*c)[n]$, the output is
+\[
+  y[n]=\sum_{i=1}^{N}e_i[n]\,c_i[n].
+\]
+The voice formants emerge because the bank varies the weight of the carrier's spectral regions over time. A harmonically rich carrier supplies material in several bands. A noise component can help render unvoiced consonants.
+
+The connection between analysis and synthesis can be expressed as a matrix $M$. The gain of synthesis channel $i$ becomes $\sum_j M_{ij}e_j[n]$. An identity matrix preserves the band correspondence, a permutation exchanges bands, and a matrix with several coefficients per row blends envelopes. These transformations also suit the vocoder to unrealistic spectral distortions.
+
+\subsection{The Freiburg vocoder}
+
+The 48-channel vocoder at the Freiburg Experimentalstudio was among the devices developed with Lawo for live electronics in the period when Luigi Nono worked with the studio. The highly selective analogue bank and its routing options are the starting point for the reconstruction studied in the course. For historical context, see \href{https://finnegans.it/con-mario-messinis-testo-di-alvise-vidolin-terza-parte/}{Alvise Vidolin's account}.
+
+The reconstruction starts from measurements of the original filters. Centre frequencies, widths, slopes, and any ripple are estimated from the responses. Theoretical models and measurements are compared in Octave or MATLAB, before moving to Faust for real-time operation. The \href{https://gitlab.com/nicb/FVocoder}{\texttt{FVocoder}} project collects the working materials, including a Ruby script that generates the bank for Octave.
+
+The three plots show different stages of the simulation. Figure~\ref{fig:vocoder_filterbankfreqresp} shows where each filter sits. Figure~\ref{fig:vocoder_filterbankmesh} shows the bank outputs. Figure~\ref{fig:vocoder_envfollowbanksurf} shows the extracted envelopes, the values that drive the synthesis bank.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{filter_bank_freq_response.png}
+    \caption{Frequency response of the filter bank in the Octave simulation.}
+    \label{fig:vocoder_filterbankfreqresp}
+    
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{filter_bank_mesh.png}
+    \caption{Outputs of the filter bank for a test signal.}
+    \label{fig:vocoder_filterbankmesh}
+    
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{envelope_follower_bank_surf.png}
+    \caption{Envelopes extracted from the filter-bank outputs.}
+    \label{fig:vocoder_envfollowbanksurf}
+    
+\end{figure}
+
+\subsection{From one filter to a bank in Faust}
+
+The course model uses elliptic channels with \texttt{fi.bandpass6e}. In the listing, for a centre frequency $f_c$, the limits are $f_c2^{-1/8}$ and $f_c2^{1/8}$. The width is therefore symmetric around the centre on a logarithmic scale. The project comment presents this choice as a hypothesis for approximating the analogue device.
+
+\lstinputlisting[style=FaustPrint]{filter_channel.dsp}
+
+The second listing uses \texttt{par} to replicate the channel. The first centre frequency is \SI{65.4}{\hertz}, and successive frequencies are spaced by a ratio of $2^{1/6}$. The full reconstruction uses a bank of 48 filters. The listing is one module of the reconstruction and includes imports from the original project.
+
+\lstinputlisting[style=FaustPrint]{filter_bank.dsp}
+
+Choosing a filter type involves comparing steepness, ripple, and cost. Butterworth filters favour a monotonic and maximally flat passband response. Type I Chebyshev filters allow passband ripple for a steeper transition. Type II has a monotonic passband and stopband ripple. Elliptic filters allow ripple in both bands and offer narrow transitions at the same order. In a bank with many sections, numerical stability, coefficient precision, and the way the responses sum also matter.
+
+\subsection{Discussion topic: waveshaping and Chebyshev polynomials}
+
+Memoryless \emph{waveshaping} applies a nonlinear function $y[n]=F(x[n])$ to each sample. An LTI filter can change a sinusoid's amplitude and phase. A waveshaper can generate additional harmonics. For a sinusoidal input centred at zero, odd symmetry of $F$ selects odd harmonics, while an even component of $F$ can introduce even harmonics and a DC component.
+
+Chebyshev polynomials of the first kind are defined by the recurrence
+\[
+  T_0(x)=1,\qquad T_1(x)=x,\qquad
+  T_{n+1}(x)=2xT_n(x)-T_{n-1}(x).
+\]
+The property $T_n(\cos\theta)=\cos(n\theta)$ makes it possible to design a transform with prescribed harmonics. For $\cos(\omega t)$ with unit peak amplitude, for example,
+\[
+  F(x)=a_1T_1(x)+a_3T_3(x)+a_5T_5(x)
+\]
+produces the first, third, and fifth partials at the levels indicated by the coefficients. Scaling the input with an envelope changes the relative harmonic levels and creates a time-varying distortion index. In the digital case, account for partials above Nyquist, which fold back into the audible spectrum.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{9 February 2026}{Parametric equalisers in Faust}
+
+The same equaliser section can be cascaded or placed in several branches fed by a shared input. The two programs in the lesson offer a concrete comparison of the topologies. Listen to both with the same input and measure the overall response.
+
+\subsection{\texttt{fi.peak\_eq} and its controls}
+
+The section \texttt{fi.peak\_eq(Lfx, fx, B)} boosts or cuts around a centre frequency $f_x$. \texttt{Lfx} is in decibels, and its sign determines boost or cut. \texttt{fx} and \texttt{B} are in hertz. The two listings expose the quality factor $Q$ and calculate $B=f_x/Q$. For the exact bandwidth convention, see the \href{https://faustlibraries.grame.fr/libs/filters/#fipeak_eq}{documentation for \texttt{fi.peak\_eq}}.
+
+\subsection{Four bands in series}
+\label{subsec:fi.ser}
+
+The first implementation connects four sections through \texttt{:}. The signal passes through each filter and the overall response is the product $H_1(z)H_2(z)H_3(z)H_4(z)$. This amounts to adding the level responses in decibels. The initial centre frequencies are 120, 540, 1320, and \SI{2600}{\hertz}. Parameter \emph{smoothing} makes changes less abrupt during listening. In the listing the \texttt{Mute} control zeros the first stage's output and thus silences the rest of the chain as well.
+
+\lstinputlisting[style=FaustPrint,linerange={1-43}]{4bandeq.dsp}
+
+\subsection{Six branches in parallel}
+\label{subsec:fi.par}
+
+The second implementation replicates the input with \texttt{<:}, generates six branches with \texttt{par}, and combines them with \texttt{>:}. The factor $1/6$ scales the sum. With constant filter settings, the response is the normalised complex sum $\tfrac16 \sum_{i=1}^6 H_i(z)$. The phases of the sections can therefore produce reinforcement or attenuation. Muting one branch changes the sum while the scale factor stays fixed at the configured number of branches.
+
+\lstinputlisting[style=FaustPrint,linerange={1-24}]{filtropar_appunti_TODO.dsp}
+
+\subsection{Testing and export}
+
+The diagram exported by the compiler shows at a glance whether the bands receive the signal in sequence or together. In the \href{https://faustide.grame.fr/}{Faust Web IDE}, try the controls in real time and inspect the oscilloscope and spectrum. One revealing comparison is to overlap two bell filters in frequency, with opposite gains, and compare the two topologies.
+
+The same source can generate different representations and targets, such as a diagram, C++ code, a web version, or a JUCE integration. The compiler can also produce mathematical documentation in \LaTeX{} using the corresponding output mode.
+
+\newpage
+\lesson{16 February 2026}{Fractional delay lines}
+\thispagestyle{plain}
+
+A physical distance rarely corresponds to an integer number of samples. The same applies when retuning a waveguide or moving a read pointer at variable speed. A \emph{fractional delay line} (FDL) approximates the signal between two sample instants and allows the delay to be specified with finer resolution than one sample.
+
+\subsection{Integer and fractional parts}
+
+Let $d$ be the delay in samples. Write $d=D+\mu$, with $D=\lfloor d\rfloor$ and $0\leq\mu<1$. A delay line stores samples in a circular buffer. The integer part selects the region to read and the fractional part determines how to combine the surrounding samples:
+\[
+ y[n]=(1-\mu)x[n-D]+\mu x[n-D-1].
+\]
+For $\mu=0$, the output is the sample delayed by $D$. For $\mu=\tfrac12$, it is the average of the two samples. At a half-sample offset, a component exactly at Nyquist has successive samples of opposite sign and the average vanishes. The example shows where the high-frequency attenuation typical of linear interpolation comes from.
+
+\lstinputlisting[style=FaustPrint]{nicb_simple_fractional_delay_line.dsp}
+
+In the Faust listing, the slider value in samples passes through \texttt{si.smoo} and is then clamped to the allowed range. \texttt{int(delay)} gives the integer part of a positive delay, and the \texttt{@} operator reads the two samples. Two output controls weight the direct and delayed signals. Smoothing softens jumps in the parameter and interpolation handles the position between samples. A continuously varying delay also shifts pitch, which can be used deliberately.
+
+\subsection{Is it worth using more than two samples?}
+
+Linear interpolation assumes a local straight line. With more samples, it is possible to approximate waveform curvature. For example, with $P+1$ samples, Lagrange interpolation uses
+\[
+  y[n]=\sum_{k=0}^P \ell_k(\mu)\,x[n-D-k],
+  \qquad
+  \ell_k(\mu)=\prod_{\substack{0\leq j\leq P\\j\ne k}}
+           \frac{\mu-j}{k-j}.
+\]
+The polynomial passes through all the selected samples. In practice, choose tap positions carefully relative to the interpolation point to control latency and high-frequency errors. Hermite interpolation uses values and estimated local slopes and can match the derivative at interval boundaries. An \emph{all-pass} with fixed coefficients preserves magnitude and approximates the delay through phase, with frequency-dependent group delay.
+
+The choice depends on the useful bandwidth, tolerable error, and cost. Linear interpolation may suffice for a chorus or flanger. In a digital waveguide, the duration of the recirculation path determines the tuning, and phase error can shift the resonances. A variable-read \emph{pitch shifter} resamples the buffer at fractional positions. Interpolation reduces reading errors. Managing aliasing when the read rate increases also requires bandwidth control.
+
+\subsection{Further exploration: beamforming with two microphones}
+
+Two spatially separated microphones receive a wavefront with a path difference $\Delta r$. With $c$ the speed of sound, the relative delay is $\tau=\Delta r/c$, equivalent to $d=f_s\tau$ samples. Delay the channel that arrives first. Summing then reinforces signals from the direction for which the alignment was calculated. Other directions produce different delays and therefore a frequency-dependent sum.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.79\textwidth]{micDelay.png}
+    \caption{A plane wave strikes two microphones spaced \SI{0.25}{\metre} apart at an angle of \ang{45}.}
+    \label{fig:micDelay}
+    
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{micDelay2.png}
+    \caption{Compensation of the relative delay between the two channels.}
+    \label{fig:micDelay2}
+    
+\end{figure}
+
+\subsection{Further exploration: delay as resampling}
+
+For a band-limited signal sampled above the Nyquist rate, ideal reconstruction uses sinc interpolation. Expressing time $u$ in sample periods and defining $\operatorname{sinc}(u)=\sin(\pi u)/(\pi u)$ gives
+\[
+ x_{\mathrm{interp}}(u)=\sum_{k\in\mathbb Z}x[k]\operatorname{sinc}(u-k).
+\]
+A delay $d$ corresponds to evaluating $x_{\mathrm{interp}}(n-d)$. This gives an ideal filter with impulse response $\operatorname{sinc}(k-d)$. To obtain a causal $N$-tap FIR, for example with $N$ odd, centre the window at $M=(N-1)/2$ and calculate
+\[
+ h[k]=w[k]\operatorname{sinc}(k-M-\mu),
+ \qquad 0\leq k<N .
+\]
+In the design band, the filter approximates a delay of $M+\mu$ samples, to which a further integer delay can be added. Truncation makes the calculation finite, the window controls ripple, and the number of taps affects latency and cost. Figure~\ref{fig:sinc_delay} relates reconstruction to compensation between two microphones.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{sincplot.pdf}
+        \caption{$f(x)=\operatorname{sinc}(x)=\frac{\sin(\pi x)}{\pi x}$}
+        \label{fig:sinc}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{micDelay3.png}
+        \caption{Time shift by a fraction of a sample.}
+        \label{fig:micDelay3}
+    \end{subfigure}
+    
+    \caption{The sinc function and fractional shifting in discrete time.}
+    \label{fig:sinc_delay}
+\end{figure}
+
+The same idea returns in the spatialiser of the next lesson. Path distances give fractional delays, as in the microphone array. Here those delays synthesise arrivals at different times instead of aligning them.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{9 March 2026}{Geometry and perception of auditory space}
+
+Three contributions can be distinguished in the impulse response of an enclosed space: direct sound, early reflections, and a progressively denser tail. Direct sound is often decisive for localisation. Reflections provide additional distance and room-size cues and change the timbre. To simulate these arrivals, specify the spatial scale, sample rate, and speed of sound. Here $c=\SI{343}{\metre\per\second}$ is used as a reference for air at room temperature.
+
+\subsection{Coordinates and paths}
+
+A position can be expressed as $(x,y,z)$ or in spherical coordinates. With azimuth $\theta$ measured from the $y$ axis towards $x$, and elevation $\phi$ above the horizontal plane,
+\[
+  x=r\cos\phi\sin\theta,\qquad
+  y=r\cos\phi\cos\theta,\qquad
+  z=r\sin\phi .
+\]
+The spatialiser in Lesson~\ref{lez:spat} uses polar coordinates in the plane and a separate control for height. For a source $\mathbf s$ and receiver $\mathbf p$, the distance is
+\[
+  d=\|\mathbf s-\mathbf p\|_2
+    =\sqrt{(x_s-x_p)^2+(y_s-y_p)^2+(z_s-z_p)^2}.
+\]
+The propagation delay is $\tau=d/c$, equivalent to $f_s\tau$ samples. In free field for a point source, pressure falls as $1/d$ and intensity as $1/d^2$. The numerical calculation uses a minimum distance or a small offset to avoid a singularity. The chosen limit affects the simulated level when the source is very close to a receiver.
+
+\subsection{The image-source method}
+
+To model a specular reflection, mirror the source across the wall. For a wall at $x=x_w$, the image is at $(2x_w-x_s,y_s,z_s)$. The line from the image to the receiver intersects the wall at the reflection point. The distance from the image to the receiver equals the total length of the reflected path. For a finite wall, the intersection must lie on the reflecting surface.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.68\textwidth]{Virtualimage.png}
+    \caption{Image-source method. The segment from the virtual source to the receiver is as long as the reflected path.}
+    \label{fig:virt}
+\end{figure}
+
+Each image has a delay and gain, for example $g=k/d$, where $k$ is the amplitude reflection coefficient. Neglecting transmission and other losses, an energy absorption coefficient $\alpha$ corresponds to $|k|=\sqrt{1-\alpha}$. Setting $\alpha=0$ represents an ideal perfectly reflecting wall. In a real room, the material and angle of incidence can change both the level and the spectrum of the arrival.
+
+A three-dimensional model of a rectangular room can calculate six first-order images, one per surface. Higher orders can be constructed by reflecting the images in turn, accounting for valid paths and possible duplicates. More arrivals make explicit simulation more expensive. To build the tail, use an \emph{all-pass} network, a \emph{feedback delay network} (FDN), or a statistical model, depending on the desired decay and diffusion.
+
+\subsection{Binaural cues and perception}
+
+Ear spacing and acoustic shadowing by the head produce two main directional cues. \textbf{ITD} is the interaural time difference and is particularly important at low frequencies. \textbf{ILD} is the interaural level difference and becomes more pronounced as the head shadow attenuates mid and high frequencies at the ear farther from the source. The relative weight of the cues varies with direction, frequency, and the structure of the sound.
+
+The pinna, head, and torso introduce direction-dependent peaks and dips. The positions of these spectral details change with elevation and help distinguish front from back. The ear canal can be approximated as a quarter-wave resonator, $f_0\simeq c/(4L)$. For $L=\SI{2.5}{\centi\metre}$ the calculation gives about \SI{3.4}{\kilo\hertz}. This simplification gives the order of magnitude of a resonance.
+
+The middle ear transfers energy from the eardrum to the cochlea and matches impedance between air and fluid. In the inner ear, the basilar membrane provides tonotopic separation: high frequencies mainly excite the base and low frequencies the apex. The cochlear response is frequency-selective and dynamically compressive. These mechanisms contribute to auditory analysis. The HRTFs used for rendering normally describe the acoustic transfer from the source to a measurement point at the ear.
+
+\subsection{Binaural rendering and multichannel reproduction}
+
+For a fixed direction, binaural reproduction filters the signal with one impulse response per ear:
+\[
+  y_L(t)=x(t)*h_L(t;\theta,\phi),\qquad
+  y_R(t)=x(t)*h_R(t;\theta,\phi).
+\]
+The transforms of $h_L$ and $h_R$ are the \emph{head-related transfer functions} (HRTFs). They encode delay, level, and directional filtering cues. Individual HRTFs and head tracking can improve externalisation and front--back discrimination. A simple low-pass for rear directions is one timbral approximation to try by ear. Measured filtering represents more intricate changes.
+
+In the multichannel case studied in the course, each loudspeaker receives the sum of virtual paths calculated from the geometry. The program converts distances to fractional delays, applies gains, and sums direct and reflected paths for each output. Amplitude panning, such as VBAP, constructs apparent directions using gains calculated from the speaker layout. The eight-channel project in Lesson~\ref{lez:spat} takes the geometric approach.
+
+The precedence effect explains why a first arrival can guide localisation even when a reflection follows closely and fuses with it. Reflections remain audible through changes in timbre, apparent distance, and sense of space. When listening to the project, it helps to mute the reflected branches separately and hear the same source trajectory again.
+
+\par\penalty-120\vspace{1.8em}
+\lesson{16 March 2026}{An eight-channel spatialiser}
+\label{lez:spat}
+
+The \texttt{SPATIALIZER8ch} program brings room geometry and fractional delay reads together in a single example. Room dimensions, loudspeaker radius, and source position are adjustable. The eight loudspeakers are distributed at \ang{45} intervals on a circle, with an initial offset of \ang{22.5}. The centre of the system is the intended listening point.
+
+\subsection{From coordinates to the direct path}
+\label{subsec:spatializer8ch}
+
+The source header summarises the project goals. It describes source positioning in Cartesian or polar coordinates, selectable interpolation, and the distinction between explicit reflections and a diffusion network.
+
+\lstinputlisting[style=FaustPrint,linerange={1-17}]{SPATIALIZER8ch.dsp}
+
+The second excerpt begins with the room controls. The polar position in the plane is converted to $(x,y)$, and the program limits the coordinates to the room boundaries. For each loudspeaker, it calculates the three-dimensional distance, converts it to a delay $d_i f_s/c$, and applies the gain $1/\max(d_i,0.001)$. The delay is split into integer and fractional parts. Third-order Lagrange and cubic Hermite interpolation both read four samples. The former uses the values at the polynomial nodes, and the latter also uses tangents estimated by finite differences.
+
+\lstinputlisting[style=FaustPrint,linerange={20-200}]{SPATIALIZER8ch.dsp}
+
+In the complete source, first-order images include the four walls, floor, and ceiling. A chain of \emph{all-pass} sections produces denser contributions from the reflected paths. It approximates the late component, described in the header as a second-order simulation. The reflected-branch mutes let us begin with direct sound and add the early reflections and late component separately. The default configuration mutes the output if the requested radius exceeds the room limit or if the requested source is outside the room or inside the loudspeaker ring. The last constraint belongs to the project's reproduction model.
+
+\subsection{Read and write tables in Faust}
+
+A table makes a value available by index. This is useful for a periodic waveform, an envelope curve, or memory addressed by independent pointers. Its size must be known at compile time. At runtime, indices must be clamped to the valid range or wrapped within it, according to the intended behaviour.
+
+\paragraph{\texttt{rdtable}.}
+The primitive takes a size, an initialisation signal, and a read index. The values are computed at initialisation and remain available for reading. The excerpt in the notes illustrates a sine table read by a phasor. To use it as a standalone program, generate the initialisation signal with a counter feeding \texttt{init}, specify the \texttt{freq} control, and assign the result to \texttt{process}.
+
+\begin{lstlisting}[style=FaustPrint]
+size = 65536;
+// Inizializza un periodo di un'onda sinusoidale
+init(i) = sin(2 * ma.PI * i / size);
+// Fasore che genera l'indice di lettura
+read_idx = (+(freq * size / ma.SR) ~ %(size)) : int;
+osc = rdtable(size, init, read_idx);
+\end{lstlisting}
+
+\paragraph{\texttt{rwtable}.}
+The size and initialisation are joined by a write index, a value to store, and a read index. The two addresses can evolve independently. A circular buffer, for example, advances the write pointer while reading from an earlier position. For a fractional delay, combine values read at neighbouring indices. The distance between indices determines the integer part of the delay. When the pointers can coincide, the primitive's semantics become part of the DSP behaviour to check. The \href{https://faustdoc.grame.fr/manual/syntax/#table-primitives}{Faust documentation} shows the access conventions for both primitives.
+
+\subsection{Listening back to the project}
+
+A listening test can start with an impulse. With reflections disabled, each output makes the direct arrival corresponding to its distance recognisable. Re-enable the images first and then the diffusion network to hear the discrete arrivals and tail emerge. Finally, a slowly moving source makes it possible to compare the two interpolators along the same trajectory and to hear the continuity of the transitions between samples.
+
+\end{document}

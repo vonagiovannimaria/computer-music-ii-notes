@@ -1,0 +1,132 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{Personal note}{i}{section*.1}%
+\contentsline {part}{Computer Music I}{1}{part.1}%
+\contentsline {section}{\numberline {1}Listening, describing, reconstructing}{2}{section.1.1}%
+\contentsline {subsection}{\numberline {1.1}The computer as a working tool}{2}{subsection.1.1.1}%
+\contentsline {subsection}{\numberline {1.2}The parameters of an oscillation}{2}{subsection.1.1.2}%
+\contentsline {subsection}{\numberline {1.3}An example of reconstruction by ear}{2}{subsection.1.1.3}%
+\contentsline {section}{\numberline {2}Sines, cosines, and decomposition through products}{3}{section.1.2}%
+\contentsline {subsection}{\numberline {2.1}From sums to products}{4}{subsection.1.2.1}%
+\contentsline {subsubsection}{What remains after averaging}{4}{section*.6}%
+\contentsline {subsection}{\numberline {2.2}A decomposition by hand}{4}{subsection.1.2.2}%
+\contentsline {subsubsection}{From projection to Fourier series}{5}{section*.7}%
+\contentsline {subsection}{\numberline {2.3}Reconstructing a sound from a recording}{5}{subsection.1.2.3}%
+\contentsline {section}{\numberline {3}Complex numbers and analysis frequencies}{5}{section.1.3}%
+\contentsline {paragraph}{Two ways to read the same number.}{5}{section*.8}%
+\contentsline {subsection}{\numberline {3.1}The exponential as a rotation}{6}{subsection.1.3.1}%
+\contentsline {subsubsection}{How sine and cosine enter the exponential}{6}{section*.9}%
+\contentsline {subsection}{\numberline {3.2}Projecting onto a rotation}{6}{subsection.1.3.2}%
+\contentsline {subsubsection}{One sum, two projections}{6}{section*.10}%
+\contentsline {paragraph}{Why some rotations cancel.}{7}{section*.11}%
+\contentsline {paragraph}{What changes between two bins.}{7}{section*.12}%
+\contentsline {section}{\numberline {4}The DFT from a test tone to a recorded sound}{8}{section.1.4}%
+\contentsline {subsection}{\numberline {4.1}Samples, bins, and symmetries}{8}{subsection.1.4.1}%
+\contentsline {subsubsection}{How the DFT grid is built}{8}{section*.14}%
+\contentsline {subsubsection}{A complete calculation with four samples}{9}{section*.15}%
+\contentsline {paragraph}{The DFT and FFT in practice.}{9}{section*.16}%
+\contentsline {subsection}{\numberline {4.2}Linear magnitude and decibels}{9}{subsection.1.4.2}%
+\contentsline {subsubsection}{Checking the scale against a known tone}{9}{section*.17}%
+\contentsline {subsection}{\numberline {4.3}Several components and a first real sound}{9}{subsection.1.4.3}%
+\contentsline {section}{\numberline {5}Harmonicity, duration, and first windows}{10}{section.1.5}%
+\contentsline {subsection}{\numberline {5.1}An example with a displaced third partial}{10}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {5.2}Increasing the observation time}{11}{subsection.1.5.2}%
+\contentsline {subsubsection}{Why duration and boundaries change the spectrum}{11}{section*.20}%
+\contentsline {section}{\numberline {6}Windowing and short-time analysis}{12}{section.1.6}%
+\contentsline {subsection}{\numberline {6.1}Distinguishing normalisation and compensation}{12}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {6.2}Sliding the window}{13}{subsection.1.6.2}%
+\contentsline {section}{\numberline {7}Zero-padding and the phase origin}{13}{section.1.7}%
+\contentsline {subsection}{\numberline {7.1}Zero-padding: adding zeros before the FFT}{13}{subsection.1.7.1}%
+\contentsline {subsection}{\numberline {7.2}Zero-phasing: referring phase to the centre of the frame}{14}{subsection.1.7.2}%
+\contentsline {paragraph}{What changes in the spectrum.}{15}{section*.24}%
+\contentsline {section}{\numberline {8}Reading an STFT and setting up the model}{15}{section.1.8}%
+\contentsline {subsection}{\numberline {8.1}Spectrogram and \emph {waterfall}}{15}{subsection.1.8.1}%
+\contentsline {subsection}{\numberline {8.2}Peaks, subtraction, and the residual}{16}{subsection.1.8.2}%
+\contentsline {section}{\numberline {9}From the prototype to the SMSLAT library}{17}{section.1.9}%
+\contentsline {subsection}{\numberline {9.1}From PARSHL to spectral modelling}{17}{subsection.1.9.1}%
+\contentsline {subsection}{\numberline {9.2}From a local maximum to a trajectory}{17}{subsection.1.9.2}%
+\contentsline {section}{\numberline {10}Peak detection and parabolic interpolation}{17}{section.1.10}%
+\contentsline {subsection}{\numberline {10.1}Estimating frequency and amplitude}{17}{subsection.1.10.1}%
+\contentsline {subsection}{\numberline {10.2}From the numerical example to a recording}{19}{subsection.1.10.2}%
+\contentsline {section}{\numberline {11}Thresholds and removal of spurious peaks}{19}{section.1.11}%
+\contentsline {subsection}{\numberline {11.1}Constant and frequency-dependent thresholds}{19}{subsection.1.11.1}%
+\contentsline {subsection}{\numberline {11.2}Window-dependent cleanup}{20}{subsection.1.11.2}%
+\contentsline {section}{\numberline {12}Tracking partials over time}{21}{section.1.12}%
+\contentsline {subsection}{\numberline {12.1}Tracks, segments, and tolerance}{21}{subsection.1.12.1}%
+\contentsline {subsection}{\numberline {12.2}From a synthetic test to \texttt {gurgle.wav}}{21}{subsection.1.12.2}%
+\contentsline {subsection}{\numberline {12.3}From analysis to the synthesis engine}{22}{subsection.1.12.3}%
+\contentsline {section}{\numberline {13}From tracks to resynthesis in Csound}{22}{section.1.13}%
+\contentsline {subsection}{\numberline {13.1}Examining a trajectory in detail}{22}{subsection.1.13.1}%
+\contentsline {subsection}{\numberline {13.2}Writing the score for the sound}{23}{subsection.1.13.2}%
+\contentsline {subsection}{\numberline {13.3}From the score to the orchestra}{24}{subsection.1.13.3}%
+\contentsline {paragraph}{Measured comparison.}{24}{section*.31}%
+\contentsline {part}{Computer Music II}{25}{part.2}%
+\contentsline {section}{\numberline {1}From signals to descriptors}{26}{section.2.1}%
+\contentsline {subsection}{\numberline {1.1}Measuring properties of sound}{26}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {1.2}Attack, spectral flux, and stationarity}{26}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {1.3}Spectral fusion and formants}{27}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2}Course outline and resynthesis in Csound}{27}{section.2.2}%
+\contentsline {section}{\numberline {3}The spectral centroid}{27}{section.2.3}%
+\contentsline {subsection}{\numberline {3.1}Definition and units}{27}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {3.2}From the frame to the centroid curve}{28}{subsection.2.3.2}%
+\contentsline {section}{\numberline {4}The inverse transform and cepstrum}{29}{section.2.4}%
+\contentsline {subsection}{\numberline {4.1}Reconstructing a frame}{29}{subsection.2.4.1}%
+\contentsline {paragraph}{Windowing and spectral leakage.}{31}{section*.33}%
+\contentsline {subsection}{\numberline {4.2}From the impulse train to the log spectrum}{32}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {4.3}The power cepstrum}{32}{subsection.2.4.3}%
+\contentsline {paragraph}{The zero-quefrency value.}{33}{section*.36}%
+\contentsline {subsection}{\numberline {4.4}Real, power, and complex cepstra}{34}{subsection.2.4.4}%
+\contentsline {section}{\numberline {5}Mel-frequency cepstral coefficients}{34}{section.2.5}%
+\contentsline {subsection}{\numberline {5.1}The mel scale and filter bank}{35}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {5.2}Extraction procedure}{35}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {5.3}Implementation in Python}{36}{subsection.2.5.3}%
+\contentsline {paragraph}{Conversions between hertz and mels.}{36}{lstlisting.-12}%
+\contentsline {paragraph}{Triangular filter bank.}{36}{lstlisting.-13}%
+\contentsline {paragraph}{Discrete cosine transform.}{37}{lstlisting.-14}%
+\contentsline {paragraph}{Complete demonstration.}{38}{section*.42}%
+\contentsline {subsection}{\numberline {5.4}How to read the coefficients}{40}{subsection.2.5.4}%
+\contentsline {subsection}{\numberline {5.5}Two synthetic vowels, one procedure}{40}{subsection.2.5.5}%
+\contentsline {subsection}{\numberline {5.6}Representation over time}{41}{subsection.2.5.6}%
+\contentsline {section}{\numberline {6}Neural networks I. From the perceptron to training}{41}{section.2.6}%
+\contentsline {subsection}{\numberline {6.1}Historical context}{41}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {6.2}An artificial neuron}{42}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {6.3}Combining several layers}{42}{subsection.2.6.3}%
+\contentsline {subsection}{\numberline {6.4}Calculating and using the gradient}{43}{subsection.2.6.4}%
+\contentsline {paragraph}{Models and resources.}{43}{section*.46}%
+\contentsline {subsection}{\numberline {6.5}Three steps in Python}{43}{subsection.2.6.5}%
+\contentsline {subsubsection}{A single unit}{43}{section*.47}%
+\contentsline {subsubsection}{The layer as a reusable component}{45}{section*.48}%
+\contentsline {subsubsection}{A complete network}{46}{section*.49}%
+\contentsline {section}{\numberline {7}Neural networks II. XOR and learned representations}{47}{section.2.7}%
+\contentsline {subsection}{\numberline {7.1}From the forward pass to backpropagation}{48}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {7.2}Demonstration and exercises}{48}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {7.3}From audio descriptors to internal representations}{51}{subsection.2.7.3}%
+\contentsline {section}{\numberline {8}Faust. From block diagrams to a DSP program}{51}{section.2.8}%
+\contentsline {subsection}{\numberline {8.1}\texttt {process} and block diagram algebra}{52}{subsection.2.8.1}%
+\contentsline {subsection}{\numberline {8.2}Libraries and interface}{53}{subsection.2.8.2}%
+\contentsline {subsection}{\numberline {8.3}A controllable oscillator}{53}{subsection.2.8.3}%
+\contentsline {section}{\numberline {9}The channel vocoder}{54}{section.2.9}%
+\contentsline {subsection}{\numberline {9.1}Analysis and resynthesis}{54}{subsection.2.9.1}%
+\contentsline {subsection}{\numberline {9.2}The Freiburg vocoder}{54}{subsection.2.9.2}%
+\contentsline {subsection}{\numberline {9.3}From one filter to a bank in Faust}{54}{subsection.2.9.3}%
+\contentsline {subsection}{\numberline {9.4}Discussion topic: waveshaping and Chebyshev polynomials}{58}{subsection.2.9.4}%
+\contentsline {section}{\numberline {10}Parametric equalisers in Faust}{58}{section.2.10}%
+\contentsline {subsection}{\numberline {10.1}\texttt {fi.peak\_eq} and its controls}{58}{subsection.2.10.1}%
+\contentsline {subsection}{\numberline {10.2}Four bands in series}{58}{subsection.2.10.2}%
+\contentsline {subsection}{\numberline {10.3}Six branches in parallel}{59}{subsection.2.10.3}%
+\contentsline {subsection}{\numberline {10.4}Testing and export}{60}{subsection.2.10.4}%
+\contentsline {section}{\numberline {11}Fractional delay lines}{61}{section.2.11}%
+\contentsline {subsection}{\numberline {11.1}Integer and fractional parts}{61}{subsection.2.11.1}%
+\contentsline {subsection}{\numberline {11.2}Is it worth using more than two samples?}{61}{subsection.2.11.2}%
+\contentsline {subsection}{\numberline {11.3}Further exploration: beamforming with two microphones}{62}{subsection.2.11.3}%
+\contentsline {subsection}{\numberline {11.4}Further exploration: delay as resampling}{62}{subsection.2.11.4}%
+\contentsline {section}{\numberline {12}Geometry and perception of auditory space}{63}{section.2.12}%
+\contentsline {subsection}{\numberline {12.1}Coordinates and paths}{63}{subsection.2.12.1}%
+\contentsline {subsection}{\numberline {12.2}The image-source method}{64}{subsection.2.12.2}%
+\contentsline {subsection}{\numberline {12.3}Binaural cues and perception}{64}{subsection.2.12.3}%
+\contentsline {subsection}{\numberline {12.4}Binaural rendering and multichannel reproduction}{65}{subsection.2.12.4}%
+\contentsline {section}{\numberline {13}An eight-channel spatialiser}{65}{section.2.13}%
+\contentsline {subsection}{\numberline {13.1}From coordinates to the direct path}{65}{subsection.2.13.1}%
+\contentsline {subsection}{\numberline {13.2}Read and write tables in Faust}{69}{subsection.2.13.2}%
+\contentsline {paragraph}{\texttt {rdtable}.}{69}{section*.60}%
+\contentsline {paragraph}{\texttt {rwtable}.}{69}{section*.61}%
+\contentsline {subsection}{\numberline {13.3}Listening back to the project}{69}{subsection.2.13.3}%

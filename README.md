@@ -1,195 +1,36 @@
-# Computer Music II Notes
+# Computer Music I and II
 
-Personal notes, study materials and technical examples for the course of **Composizione Musicale Informatica II**.
+Personal study notes by **Giovanni Maria Vona**, based on **Nicola Bernardini’s** Computer Music I and II courses for the Sound Engineering programme at the Ottorino Respighi Conservatory in Latina, Italy, in the 2024–2025 and 2025–2026 academic years.
 
-This repository collects a detailed set of notes and study materials written by **Giovanni Maria Vona** during the academic year **2025–2026** within the First Level Academic Diploma in **Tecnico del Suono** at the Conservatorio Statale di Musica “O. Respighi” in Latina.
+## Downloads
 
-The materials cover topics related to audio analysis, digital signal processing, machine learning fundamentals, Faust programming and spatial audio.
-
-## Disclaimer
-
-This repository is a **personal study archive**.
-
-It is not official course material of the Conservatorio Statale di Musica “O. Respighi”, and it does not represent an official publication by the institution or by the course instructor.
-
-Some code examples and original course materials included or referenced in this repository were written by the course instructor and are redistributed or cited according to their original license and attribution requirements.
-
-See [`ATTRIBUTION.md`](ATTRIBUTION.md) and [`LICENSE.md`](LICENSE.md) for details.
+| Edition | PDF | LaTeX source |
+| --- | --- | --- |
+| Italian | [Read the Italian edition](docs/CMI-I-e-II.pdf) | [Italian source](latex/cmi-i-ii/CMI-I-e-II.tex) |
+| English | [Read the English edition](docs/CMI-I-e-II-EN.pdf) | [English source](latex/cmi-i-ii/CMI-I-e-II-EN.tex) |
+| Previous edition · Computer Music II only | [Read the previous edition](docs/CMI2-Dispensa.pdf) | [Previous source](latex/cmi-ii/CMI2.tex) |
 
 ## Contents
 
-The main document is a PDF handout containing notes, explanations, formulas, code listings and technical commentary on the topics covered during the course.
+- **Computer Music I** covers Fourier decomposition, the DFT and STFT, partial tracking, and spectral resynthesis in Csound.
+- **Computer Music II** covers audio descriptors, spectral centroid, cepstrum and MFCCs, neural networks, and audio processing in Faust, including channel vocoders, parametric filters, fractional delays, and eight-channel spatialisation.
 
-The repository may also include:
+## Building the handout
 
-- LaTeX source files used to generate the document
-- Python examples
-- Faust examples
-- instructor-provided code examples
-- student-written examples and exercises
-- external references and links to course-related resources
+Open the selected LaTeX source from `latex/cmi-i-ii/` and run **pdfLaTeX** twice, either from the command line or in TeXstudio. The two editions share the figures and code listings. The bilingual source bundle also includes the Csound project, Python scripts, and synthetic audio for the accompanying demonstrations.
 
-## Main Topics
+Some historical listings depend on [SMSLAT](https://gitlab.com/SMELAT/smslat), other files from the original projects, or recordings referenced in the [course materials](https://gitlab.com/SMELAT/TR-2024-2025).
 
-The notes cover several areas of computer music and audio programming, including:
+## Errata
 
-- audio descriptors
-- spectral centroid
-- onset detection
-- formants
-- time-varying and time-invariant systems
-- cepstrum
-- power cepstrum
-- MFCC
-- IFFT and spectral resynthesis
-- audio feature extraction
-- neural networks
-- perceptron and multilayer networks
-- backpropagation
-- gradient descent
-- Faust programming
-- vocoder structures
-- parametric filters in Faust
-- fractional delay lines
-- Lagrange and Hermite interpolation
-- spatial audio and multichannel spatialization
+Some listings are reproduced from the original course materials and contain the implementation or terminology issues below. Page numbers refer to the Italian edition.
 
-## Repository Structure
+- **p. 7 — DFT.** Initialise the `dft` array with `dtype=complex` to preserve the imaginary part of the coefficients.
+- **p. 37 — IDCT.** In `idct()`, construct the basis matrix with `np.cos(np.pi * k * (2*n + 1) / (2*N))` and apply the normalisation factors to the respective columns.
+- **p. 38 — Signal framing.** In `frame_signal()`, use `len(signal) - frame_size + 1` as the upper bound of `range()` so that the last full frame is included when one fits.
+- **p. 45 — Weight initialisation.** The factor `sqrt(2.0 / input_size)` implements He initialisation. The comment calls it Xavier (Glorot) initialisation.
+- **p. 46 — Activation functions.** The implementation uses ReLU in the hidden layers and a sigmoid at the output, contrary to the comment.
 
-```text
-computer-music-ii-notes/
-├── README.md
-├── LICENSE.md
-├── ATTRIBUTION.md
-├── external-resources.md
-├── docs/
-│   └── CMI2-Dispensa.pdf
-├── latex/
-│   └── [LaTeX project files]
-└── examples/
-    ├── instructor-code/
-    │   ├── python/
-    │   └── faust/
-    └── student-code/
-        └── faust/
-```
+## Credits and licensing
 
-The exact internal structure may evolve as the repository is reorganized and expanded.
-
-## Documentation
-
-The main PDF document is located in:
-
-```text
-docs/
-```
-
-The document contains personal notes and extended explanations on the course topics, including theoretical sections, formulas, code listings and practical commentary.
-
-## LaTeX Source
-
-The LaTeX project files are located in:
-
-```text
-latex/
-```
-
-These files are included to document the source structure of the handout and to allow future revisions.
-
-Some LaTeX source files may reference external code listings used in the document. When such code was originally written by the course instructor, it remains attributed to the original author and licensed according to the original license.
-
-## Code Examples
-
-Code examples are divided, where possible, into two categories.
-
-### Instructor Code
-
-```text
-examples/instructor-code/
-```
-
-This folder contains or references code examples originally written by the course instructor and used as part of the course materials.
-
-These files are not authored by Giovanni Maria Vona unless explicitly stated.
-
-Instructor-authored code is redistributed under the original license, where applicable, and is attributed in [`ATTRIBUTION.md`](ATTRIBUTION.md).
-
-### Student Code
-
-```text
-examples/student-code/
-```
-
-This folder contains examples, exercises, rewrites or additional materials written by Giovanni Maria Vona.
-
-Unless otherwise stated, these materials are part of the student-authored content of this repository.
-
-## Licensing
-
-This repository contains materials with different authorship and licensing conditions.
-
-In general:
-
-- original instructor-authored code and course examples remain under their original license;
-- student-authored notes, explanations, LaTeX structure and editorial work are licensed separately;
-- any external material is credited where possible and remains subject to its original license.
-
-A simplified summary:
-
-```text
-Instructor-authored code and examples:
-CC BY 4.0, where originally licensed as such
-
-Student-authored notes, explanations, LaTeX work and editorial material:
-CC BY-NC 4.0, unless otherwise stated
-
-Student-authored code:
-licensed as specified in LICENSE.md
-```
-
-See [`LICENSE.md`](LICENSE.md) for the full licensing statement.
-
-See [`ATTRIBUTION.md`](ATTRIBUTION.md) for attribution of instructor-authored and external materials.
-
-## Attribution
-
-Some examples included in the PDF and/or in the repository are based on original course materials provided by the instructor.
-
-When available, links to the original GitLab repository or course resources are listed in:
-
-```text
-ATTRIBUTION.md
-external-resources.md
-```
-
-If any attribution is incomplete or inaccurate, please contact the repository author so that it can be corrected.
-
-## Purpose of the Repository
-
-The purpose of this repository is to:
-
-- archive a personal study process;
-- preserve a structured set of notes on computer music and DSP topics;
-- document the relationship between theory, code and musical applications;
-- provide a reference for future study and revision;
-- make the author’s academic and technical work more accessible as part of a public portfolio.
-
-## Status
-
-Work in progress.
-
-The repository may be updated over time with:
-
-- corrected versions of the PDF;
-- improved LaTeX source organization;
-- additional examples;
-- revised code structure;
-- clearer attribution;
-- expanded notes on Faust, spatialization and audio descriptors.
-
-## Author
-
-**Giovanni Maria Vona**  
-Sound Engineering student  
-Conservatorio Statale di Musica “O. Respighi” — Latina  
-DSP · Sound Design · Electroacoustic Music · Audio Programming
+This is an independent set of study notes. See [ATTRIBUTION.md](ATTRIBUTION.md) for course and third-party credits and [LICENSE.md](LICENSE.md) for the licensing scope of the Italian and English editions.
