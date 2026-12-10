@@ -6,8 +6,8 @@ Personal study notes by **Giovanni Maria Vona**, based on **Nicola Bernardini’
 
 | Edition | PDF | LaTeX source |
 | --- | --- | --- |
-| Italian | [Read the Italian edition](docs/CMI-I-e-II.pdf) | [Italian source](latex/cmi-i-ii/CMI-I-e-II.tex) |
-| English | [Read the English edition](docs/CMI-I-e-II-EN.pdf) | [English source](latex/cmi-i-ii/CMI-I-e-II-EN.tex) |
+| Italian | [Read the Italian edition](docs/CMI-I-II-it.pdf) | [Italian source](latex/cmi-i-ii/CMI-I-e-II.tex) |
+| English | [Read the English edition](docs/CMI-I-II-eng.pdf) | [English source](latex/cmi-i-ii/CMI-I-e-II-EN.tex) |
 | Previous edition · Computer Music II only | [Read the previous edition](docs/CMI2-Dispensa.pdf) | [Previous source](latex/cmi-ii/CMI2.tex) |
 
 ## Contents
